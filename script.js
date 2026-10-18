@@ -239,6 +239,13 @@ document.addEventListener('DOMContentLoaded', () => {
   */
   // Affiche uniquement le module choisi dans le menu.
   function changeModule(button) {
+    if (['stats', 'participants'].includes(button.dataset.module) && !currentPlayerId) {
+      const message = document.getElementById('participant-message');
+      message.className = 'form-message is-error';
+      message.textContent = 'Connectez-vous ou créez un compte pour consulter les participants et les statistiques.';
+      changeModule(document.querySelector('.nav-btn[data-module="quiz"]:not(.nav-home)'));
+      return;
+    }
     modules.forEach((module) => {
       module.classList.toggle('active', module.id === button.dataset.module);
     });
@@ -298,17 +305,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const quizIntro = document.getElementById('quiz-intro');
   const quizResult = document.getElementById('quiz-result');
   const statsMessage = document.getElementById('stats-message');
-  const startQuizButton = document.getElementById('start-quiz');
+  const logoutButton = document.getElementById('logout-button');
   const quizStorageKey = 'bytequestQuizHistory';
   const participantSessionKey = 'bytequestParticipantSession';
   const participantsStorageKey = 'bytequestParticipants';
 
-  // Lit les résultats enregistrés sur cet appareil.
-  // try/catch évite que l'application plante si les données sont invalides.
+  // Les données d'inscription sont enregistrées localement pour cette démonstration.
   function getQuizHistory() {
     try {
-      return JSON.parse(localStorage.getItem(quizStorageKey)) || [];
+      const history = JSON.parse(localStorage.getItem(quizStorageKey));
+      return Array.isArray(history) ? history : [];
     } catch (error) {
+      console.error('Impossible de lire les résultats enregistrés.', error);
       return [];
     }
   }
@@ -347,7 +355,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return sortResults(results).map((item, index) => ({ ...item, position: index + 1 }));
   }
 
-  // Prépare puis sauvegarde le résultat final du quiz dans localStorage.
+  // Enregistre le résultat du quiz dans le navigateur.
   function saveQuizResult() {
     const wrongQuestions = quizQuestions
       .filter((question, index) => validatedAnswers[index] !== question.answer)
@@ -361,6 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
       fullName: currentPlayerName,
       playerName: currentPlayerName,
       playerEmail: currentPlayerEmail,
+      participantNumber: getParticipants().find((item) => item.id === currentPlayerId)?.number ?? null,
       name: 'Quiz informatique',
       total: quizQuestions.length,
       correct: score,
@@ -389,10 +398,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const statisticsList = document.getElementById('participant-statistics-list');
 
     statisticsCard.innerHTML = currentPlayerName
-      ? `<strong>${escapeHtml(currentPlayerName)}</strong><span>${currentResults.length} quiz terminé(s)</span><span>Moyenne : <b>${currentAverage} %</b></span><span>Meilleur résultat : <b>${best} %</b></span>`
-      : '<p>Indiquez votre nom avant de commencer un quiz pour voir votre évolution.</p>';
+      ? `<strong>${escapeHtml(currentPlayerName)}</strong><span>Participant n° ${escapeHtml(getParticipants().find((item) => item.id === currentPlayerId)?.number ?? '-')}</span><span>${currentResults.length} quiz terminé(s)</span><span>Moyenne : <b>${currentAverage} %</b></span><span>Meilleur résultat : <b>${best} %</b></span>`
+      : '<p>Connectez-vous pour consulter les statistiques des participants.</p>';
     statisticsList.innerHTML = history.length ? history.slice().reverse().map((item) => `
-      <tr><td>${escapeHtml(item.fullName || item.playerName)}</td><td>${escapeHtml(item.playerName)}</td><td>${escapeHtml(item.name)}</td><td>${item.correct} / ${item.total}</td><td><strong>${item.percentage} %</strong></td><td>${new Date(item.date).toLocaleDateString('fr-FR')}</td></tr>
+      <tr><td>${escapeHtml(item.fullName || item.playerName)}</td><td>${escapeHtml(item.participantNumber ?? '-')}</td><td>${escapeHtml(item.name)}</td><td>${item.correct} / ${item.total}</td><td><strong>${item.percentage} %</strong></td><td>${new Date(item.date).toLocaleDateString('fr-FR')}</td></tr>
     `).join('') : '<tr><td colspan="6">Aucun quiz terminé.</td></tr>';
     statsMessage.textContent = history.length
       ? 'Les pourcentages sont mis à jour automatiquement après chaque quiz.'
@@ -410,13 +419,38 @@ document.addEventListener('DOMContentLoaded', () => {
     `).join('') : '<tr><td colspan="6">Aucun joueur enregistré.</td></tr>';
   }
 
-  // Affiche tous les participants enregistrés, du meilleur score au moins bon.
+  // Lit la liste locale et attribue un numéro aux anciens comptes si nécessaire.
   function getParticipants() {
     try {
-      return JSON.parse(localStorage.getItem(participantsStorageKey)) || [];
+      const participants = JSON.parse(localStorage.getItem(participantsStorageKey));
+      if (!Array.isArray(participants)) return [];
+      let changed = false;
+      participants.forEach((item, index) => {
+        if (!Number.isInteger(item.number)) {
+          item.number = index + 1;
+          changed = true;
+        }
+        if (!item.createdAt) {
+          item.createdAt = new Date(Date.now() + index).toISOString();
+          changed = true;
+        }
+      });
+      if (changed) localStorage.setItem(participantsStorageKey, JSON.stringify(participants));
+      return participants.sort((first, second) => first.number - second.number);
     } catch (error) {
+      console.error('Impossible de lire les participants enregistrés.', error);
       return [];
     }
+  }
+
+  function saveParticipantProgress() {
+    const participants = getParticipants();
+    const participant = participants.find((item) => item.id === currentPlayerId);
+    if (!participant) return;
+    const answeredCount = validatedAnswers.filter((answer) => answer !== null).length;
+    participant.progress = Math.round((answeredCount / quizQuestions.length) * 100);
+    localStorage.setItem(participantsStorageKey, JSON.stringify(participants));
+    renderParticipants();
   }
 
   // Affiche les participants et leurs résultats dans le tableau.
@@ -427,16 +461,11 @@ document.addEventListener('DOMContentLoaded', () => {
     target.innerHTML = participants.length ? participants.map((item) => `
       ${(() => {
         const results = history.filter((result) => result.participantId === item.id || (!result.participantId && result.playerName === item.name));
-        const average = results.length ? Math.round(results.reduce((sum, result) => sum + result.percentage, 0) / results.length) : 0;
-        const latest = results.length ? results[results.length - 1].percentage : '-';
-        return `<tr><td><strong>${escapeHtml(item.name)}</strong></td><td>${escapeHtml(item.email)}</td><td>${results.length}</td><td>${results.length ? `${average} %` : '-'}</td><td>${latest === '-' ? latest : `${latest} %`}</td><td><button class="danger-action delete-participant" type="button" data-participant-id="${escapeHtml(item.id)}">Supprimer</button></td></tr>`;
+        const average = item.average ?? (results.length ? Math.round(results.reduce((sum, result) => sum + result.percentage, 0) / results.length) : null);
+        const latest = results.length ? results[results.length - 1].percentage : null;
+        return `<tr><td>${escapeHtml(item.number ?? '-')}</td><td><strong>${escapeHtml(item.name)}</strong></td><td>${Number(item.progress) || 0} %</td><td>${results.length}</td><td>${average === null ? '-' : `${average} %`}</td><td>${latest === null ? '-' : `${latest} %`}</td></tr>`;
       })()}
     `).join('') : '<tr><td colspan="6">Aucun participant enregistré.</td></tr>';
-    target.querySelectorAll('.delete-participant').forEach((button) => button.addEventListener('click', () => {
-      const remaining = getParticipants().filter((item) => item.id !== button.dataset.participantId);
-      localStorage.setItem(participantsStorageKey, JSON.stringify(remaining));
-      renderParticipants();
-    }));
   }
 
   // Crée les options du filtre à partir des quiz réellement présents dans l'historique.
@@ -452,7 +481,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!participant) {
       const message = document.getElementById('participant-message');
       message.className = 'form-message is-error';
-      message.textContent = 'Inscrivez-vous avant de commencer le quiz.';
+      message.textContent = 'Inscrivez-vous ou connectez-vous avant de commencer le quiz.';
       return;
     }
     currentPlayerId = participant.id;
@@ -465,6 +494,7 @@ document.addEventListener('DOMContentLoaded', () => {
     selectedAnswer = null;
     userAnswers = Array(quizQuestions.length).fill(null);
     validatedAnswers = Array(quizQuestions.length).fill(null);
+    saveParticipantProgress();
     quizStarted = true;
     quizFinished = false;
     quizStartedAt = Date.now();
@@ -474,35 +504,27 @@ document.addEventListener('DOMContentLoaded', () => {
     displayQuestion();
   }
 
-  // Restaure les informations du dernier participant après une nouvelle ouverture.
+  function setCurrentParticipant(participant) {
+    currentPlayerId = participant?.id || '';
+    currentPlayerName = participant?.name || '';
+    currentPlayerEmail = participant?.email || '';
+    authForm.classList.toggle('is-hidden', Boolean(participant));
+    document.querySelector('.auth-mode-switch').classList.toggle('is-hidden', Boolean(participant));
+    logoutButton.hidden = !participant;
+    logoutButton.textContent = participant ? `Se déconnecter (${participant.name})` : 'Se déconnecter';
+  }
+
   function restorePlayerSession() {
     try {
       const session = JSON.parse(localStorage.getItem(participantSessionKey));
-      if (session) {
-        const participant = getParticipants().find((item) => item.id === session.id);
-        if (participant) {
-          currentPlayerId = participant.id;
-          currentPlayerName = participant.name;
-          currentPlayerEmail = participant.email;
-        }
-      }
+      const participant = getParticipants().find((item) => item.id === session?.id);
+      setCurrentParticipant(participant || null);
     } catch (error) {
+      console.error('Impossible de restaurer la session locale.', error);
       localStorage.removeItem(participantSessionKey);
+      setCurrentParticipant(null);
     }
   }
-
-  // Le bouton de réinitialisation supprime uniquement les données locales de ByteQuest.
-  document.getElementById('reset-data').addEventListener('click', () => {
-    if (!window.confirm('Effacer tous les participants et résultats enregistrés ?')) return;
-    localStorage.removeItem(quizStorageKey);
-    localStorage.removeItem(participantsStorageKey);
-    currentPlayerId = '';
-    currentPlayerName = '';
-    currentPlayerEmail = '';
-    localStorage.removeItem(participantSessionKey);
-    renderStats();
-    document.getElementById('reset-message').textContent = 'Les données de test ont été réinitialisées.';
-  });
 
   const authForm = document.getElementById('quiz-registration-form');
   const authModeButtons = document.querySelectorAll('.auth-mode');
@@ -526,6 +548,8 @@ document.addEventListener('DOMContentLoaded', () => {
     signupNameWrapper.classList.toggle('is-hidden', !isSignup);
     participantNameInput.required = isSignup;
     participantPasswordInput.required = true;
+    participantPasswordInput.autocomplete = isSignup ? 'new-password' : 'current-password';
+    participantPasswordInput.minLength = 6;
     authSubmitButton.textContent = isSignup ? "S'inscrire" : 'Se connecter';
     authSwitchText.textContent = isSignup ? 'Vous avez déjà un compte ?' : 'Pas encore inscrit ?';
     authSwitchButton.textContent = isSignup ? 'Se connecter' : 'Créer un compte';
@@ -550,18 +574,14 @@ document.addEventListener('DOMContentLoaded', () => {
     setAuthMode(nextMode);
   });
 
-  // Valide les champs puis crée un compte ou connecte le participant.
+  // L'inscription locale sert uniquement à la démonstration pédagogique.
   authForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    const nameInput = participantNameInput;
-    const emailInput = participantEmailInput;
-    const passwordInput = participantPasswordInput;
     const message = document.getElementById('participant-message');
     const mode = authForm.dataset.authMode || 'signup';
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim().toLowerCase();
-    const password = passwordInput.value.trim();
-    const participants = getParticipants();
+    const name = participantNameInput.value.trim();
+    const email = participantEmailInput.value.trim().toLowerCase();
+    const password = participantPasswordInput.value;
     const validName = /^(?=.*\p{L})[\p{L}]+(?:[ '\-][\p{L}]+)*$/u.test(name);
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 
@@ -569,47 +589,53 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!validName) {
         message.className = 'form-message is-error';
         message.textContent = 'Veuillez écrire un nom avec des lettres, pas un nombre seul.';
-        nameInput.focus();
+        participantNameInput.focus();
         return;
       }
       if (!validEmail) {
         message.className = 'form-message is-error';
         message.textContent = 'Veuillez écrire une adresse e-mail valide, par exemple nom@site.com.';
-        emailInput.focus();
+        participantEmailInput.focus();
         return;
       }
       if (password.length < 6) {
         message.className = 'form-message is-error';
         message.textContent = 'Le mot de passe doit contenir au moins 6 caractères.';
-        passwordInput.focus();
+        participantPasswordInput.focus();
         return;
       }
-      if (participants.some((item) => item.email === email)) {
-        message.className = 'form-message is-error';
-        message.textContent = 'Cette adresse e-mail est déjà enregistrée. Essayez de vous connecter.';
-        setAuthMode('login');
-        return;
-      }
-
-      const participant = { id: `participant-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name, email, password };
-      participants.push(participant);
-      localStorage.setItem(participantsStorageKey, JSON.stringify(participants));
-      currentPlayerId = participant.id;
-      currentPlayerName = participant.name;
-      currentPlayerEmail = participant.email;
-      localStorage.setItem(participantSessionKey, JSON.stringify({ id: participant.id }));
-      authForm.reset();
-      message.className = 'form-message is-success';
-      message.textContent = 'Compte créé avec succès. Vous pouvez maintenant vous connecter.';
-      setAuthMode('login', true);
-      renderParticipants();
+    } else if (!validEmail) {
+      message.className = 'form-message is-error';
+      message.textContent = 'Veuillez écrire une adresse e-mail valide pour vous connecter.';
+      participantEmailInput.focus();
       return;
     }
 
-    if (!validEmail) {
-      message.className = 'form-message is-error';
-      message.textContent = 'Veuillez écrire une adresse e-mail valide pour vous connecter.';
-      emailInput.focus();
+    const participants = getParticipants();
+    if (mode === 'signup') {
+      if (participants.some((item) => item.email === email)) {
+        message.className = 'form-message is-error';
+        message.textContent = 'Cette adresse e-mail est déjà enregistrée. Essayez de vous connecter.';
+        setAuthMode('login', true);
+        return;
+      }
+      const nextNumber = participants.reduce((highest, item) => Math.max(highest, Number(item.number) || 0), 0) + 1;
+      const participant = {
+        id: `participant-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        number: nextNumber,
+        createdAt: new Date().toISOString(),
+        name,
+        email,
+        password,
+      };
+      participants.push(participant);
+      localStorage.setItem(participantsStorageKey, JSON.stringify(participants));
+      setCurrentParticipant(participant);
+      localStorage.setItem(participantSessionKey, JSON.stringify({ id: participant.id }));
+      authForm.reset();
+      message.className = 'form-message is-success';
+      message.textContent = `Inscription réussie. Votre numéro de participant est le ${participant.number}.`;
+      renderStats();
       return;
     }
 
@@ -620,32 +646,31 @@ document.addEventListener('DOMContentLoaded', () => {
       setAuthMode('signup', true);
       return;
     }
-
     if (participant.password !== password) {
       message.className = 'form-message is-error';
       message.textContent = 'Le mot de passe est incorrect.';
-      passwordInput.focus();
+      participantPasswordInput.focus();
       return;
     }
-
-    currentPlayerId = participant.id;
-    currentPlayerName = participant.name;
-    currentPlayerEmail = participant.email;
+    setCurrentParticipant(participant);
     localStorage.setItem(participantSessionKey, JSON.stringify({ id: participant.id }));
     authForm.reset();
     message.className = 'form-message is-success';
     message.textContent = 'Connexion réussie.';
-    renderParticipants();
     renderStats();
   });
 
   setAuthMode('signup');
 
-  // Actualise les résultats si une autre page modifie les données enregistrées.
-  window.addEventListener('storage', (event) => {
-    if ([participantsStorageKey, quizStorageKey, participantSessionKey].includes(event.key)) {
-      renderStats();
-    }
+  logoutButton.addEventListener('click', () => {
+    localStorage.removeItem(participantSessionKey);
+    setCurrentParticipant(null);
+    quizIntro.classList.remove('is-hidden');
+    quizContent.classList.add('is-hidden');
+    quizResult.classList.add('is-hidden');
+    setAuthMode('signup');
+    renderStats();
+    document.querySelector('.nav-btn[data-module="quiz"]:not(.nav-home)').click();
   });
 
   // Génère dynamiquement la question et ses boutons de réponse dans le DOM
@@ -657,7 +682,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const percent = Math.round(((currentQuestion + 1) / quizQuestions.length) * 100);
     quizContent.innerHTML = `
       <div class="quiz-progress-heading"><span>Question ${currentQuestion + 1} / ${quizQuestions.length}</span><span>${percent} %</span></div>
-      <div class="quiz-progress-track"><div class="quiz-progress-bar" style="width: ${percent}%"></div></div>
+      <div class="quiz-progress-track"><div class="quiz-progress-bar"></div></div>
       <div class="quiz-question-card">
         <span class="card-kicker">Question ${currentQuestion + 1}</span>
         <h3>${question.q}</h3><p class="quiz-instruction">Choisissez une seule réponse.</p>
@@ -665,6 +690,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="quiz-actions"><button class="secondary-action" id="previous-question" type="button" ${currentQuestion === 0 ? 'disabled' : ''}>Question précédente</button><button class="primary-action" id="validate-answer" type="button" ${previousAnswer === null || validated ? 'disabled' : ''}>Valider ma réponse</button></div>
         <div id="quiz-feedback"></div>
       </div>`;
+    quizContent.querySelector('.quiz-progress-bar').style.width = `${percent}%`;
     const choicesContainer = quizContent.querySelector('.quiz-choices');
     // Une boucle crée un bouton pour chaque proposition de réponse
     //  Boucle pour générer plusieurs éléments à l'écran.
@@ -708,6 +734,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const question = quizQuestions[currentQuestion];
     validatedAnswers[currentQuestion] = selectedIndex;
     if (selectedIndex === question.answer) score += 1;
+    saveParticipantProgress();
     quizContent.querySelectorAll('.answer-btn').forEach((button, index) => {
       button.disabled = true;
       if (index === question.answer) button.classList.add('correct');
@@ -719,6 +746,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Termine le quiz, calcule le pourcentage et affiche le résultat final.
   function finishQuiz() {
+    if (quizFinished) return;
     quizFinished = true;
     const percentage = Math.round((score / quizQuestions.length) * 100);
     const message = percentage >= 90 ? 'Excellent ! Vous maîtrisez très bien ces notions.' : percentage >= 70 ? 'Très bien ! Quelques notions peuvent encore être renforcées.' : percentage >= 50 ? 'Bon début. Revoyez certaines notions puis essayez à nouveau.' : 'Continuez à apprendre avec les Flashcards et recommencez le Quiz.';

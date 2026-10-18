@@ -1,23 +1,21 @@
 PROJET : ByteQuest - Application interactive JavaScript & DOM
-ÉTUDIANT : Abdourahmane Diouf - L1 Informatique
+ETUDIANT : Abdourahmane Diouf - L1 Informatique
 
-PRINCIPE DE L'APPLICATION :
-ByteQuest est une plateforme d'apprentissage interactive permettant de réviser les bases de l'informatique. Elle propose plusieurs modules : un Quiz à choix multiples avec calcul du score, un Convertisseur et calculatrice de bases numériques, des Flashcards de mémorisation, ainsi qu'un tableau de bord pour le suivi des statistiques et des participants.
+PRINCIPE :
+ByteQuest est une application interactive de revision des bases de l'informatique. Elle propose un quiz, un convertisseur et une calculatrice de bases numeriques, des flashcards, ainsi que des statistiques de participants.
 
-COMMENT L'UTILISER :
-1. Ouvrir le fichier index.html dans un navigateur web.
-2. Cliquer sur "Commencer l'aventure".
-3. Naviguer entre les modules via le menu supérieur.
-4. Interagir avec les formulaires et les boutons (le contenu de la page se met à jour dynamiquement sans rechargement).
+UTILISATION :
+1. Ouvrir index.html dans un navigateur recent.
+2. Creer un compte participant ou se connecter avec un compte deja enregistre dans ce navigateur.
+3. Le numero du participant est attribue automatiquement lors de l'inscription.
+4. Utiliser le menu pour naviguer entre le quiz, les calculs, les flashcards et les statistiques.
 
-CONFORMITÉ AU CAHIER DES CHARGES :
-- JavaScript pur (aucun framework ni librairie externe).
-- Données statiques (tableaux d'objets JavaScript pour le quiz et les flashcards).
-- Interactions utilisateur (clics, saisies, soumission de formulaire) déclenchant des mises à jour du DOM.
-- Utilisation de structures conditionnelles (if/else) et de boucles (for, forEach, map).
-- Code organisé en fonctions claires et distinctes.
+TECHNOLOGIES ET CAHIER DES CHARGES :
+- HTML, CSS et JavaScript natif, sans framework ni bibliotheque externe.
+- Aucun serveur, aucune API et aucune base de donnees.
+- Les questions et flashcards sont des tableaux statiques d'objets dans script.js.
+- Les comptes et resultats de la demonstration sont sauvegardes dans le localStorage du navigateur.
+- Le quiz met a jour le DOM sans recharger la page et calcule les scores et la progression.
 
-TECHNOLOGIES UTILISÉES :
-- HTML5 : Structure sémantique et attributs d'accessibilité (aria, lang, title).
-- CSS3 : Variables CSS, Flexbox, Grid, animations et design responsive.
-- JavaScript ES6+ : Manipulation du DOM, gestion des événements, LocalStorage, fonctions fléchées et template literals.
+LIMITE :
+Les comptes et roles geres dans un navigateur ne sont pas securises ni partages entre plusieurs appareils. Ne pas utiliser de vrais mots de passe ou des informations confidentielles. Une protection administrateur reelle demanderait un serveur et une API, interdits par le cahier des charges de ce mini-projet.

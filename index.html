@@ -2,7 +2,6 @@
 <html lang="fr">
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    >
     <meta
       name="description"
       content="ByteQuest, une application interactive pour réviser les bases de l'informatique."
@@ -34,11 +33,7 @@
       <span class="background-slide slide-sixteen"></span>
     </div>
 
-    <!--
-            <div>
-              <span>Participants ayant réussi</span><strong id="stats-successful">0</strong>
-            </div>
-      Écran d'accueil affiché au-dessus de l'application au chargement.
+    <!-- Écran d'accueil affiché au-dessus de l'application au chargement.
       JavaScript lui ajoute la classe is-hidden après le clic sur le bouton.
     -->
     <section
@@ -71,7 +66,12 @@
           informatique, à ton rythme.
         </p>
         <!-- L'identifiant start-app permet à JavaScript de récupérer ce bouton. -->
-       <button class="welcome-button" id="start-app" type="button" title="Lancer le site ByteQuest"></button>
+        <button
+          class="welcome-button"
+          id="start-app"
+          type="button"
+          title="Lancer le site ByteQuest"
+        >
           Commencer l'aventure
           <span aria-hidden="true">&rarr;</span>
         </button>
@@ -152,6 +152,9 @@
             <span aria-hidden="true">•••</span> Participants
           </button>
         </nav>
+        <button id="logout-button" class="text-link" type="button" hidden>
+          Se déconnecter
+        </button>
       </header>
 
       <main>
@@ -171,6 +174,11 @@
               <span><strong>Sans limite</strong> temps</span>
             </div>
             <div id="quiz-auth" class="quiz-auth">
+              <p class="stats-intro">
+                Démonstration pédagogique : les comptes et les résultats sont
+                enregistrés uniquement dans ce navigateur et ne sont pas
+                sécurisés pour un usage réel.
+              </p>
               <div
                 class="auth-mode-switch"
                 role="tablist"
@@ -222,6 +230,8 @@
                     id="participant-password"
                     type="password"
                     minlength="6"
+                    maxlength="256"
+                    autocomplete="current-password"
                     placeholder="Au moins 6 caractères"
                     required
                   />
@@ -243,12 +253,12 @@
                     Se connecter
                   </button>
                 </p>
-                <p
-                  id="participant-message"
-                  class="form-message"
-                  aria-live="polite"
-                ></p>
               </form>
+              <p
+                id="participant-message"
+                class="form-message"
+                aria-live="polite"
+              ></p>
             </div>
             <button id="start-quiz" class="primary-action" type="button">
               Commencer le Quiz
@@ -546,7 +556,7 @@
         <section id="stats" class="module" aria-labelledby="stats-title">
           <h2 id="stats-title">Statistiques des participants</h2>
           <p id="stats-message" class="stats-intro">
-            Chaque résultat apparaît automatiquement après la fin d'un quiz.
+            Connectez-vous pour consulter les résultats et la progression des participants.
           </p>
           <div
             id="my-statistics"
@@ -560,7 +570,7 @@
                 <thead>
                   <tr>
                     <th scope="col">Participant</th>
-                    <th scope="col">Pseudo</th>
+                    <th scope="col">N° inscrit</th>
                     <th scope="col">Quiz</th>
                     <th scope="col">Score</th>
                     <th scope="col">Pourcentage</th>
@@ -573,7 +583,7 @@
           </div>
         </section>
 
-        <!-- Module 5 : liste et gestion des participants inscrits. -->
+        <!-- Module 5 : consultation des participants inscrits et de leur progression. -->
         <section
           id="participants"
           class="module"
@@ -581,7 +591,7 @@
         >
           <h2 id="participants-title">Participants</h2>
           <p class="stats-intro">
-            Retrouvez les participants inscrits et leurs scores en temps réel.
+            Consultez la liste numérotée, leur progression et leurs résultats.
           </p>
           <div class="participant-management">
             <div class="participant-list-panel">
@@ -590,12 +600,12 @@
                 <table class="history-table participants-table">
                   <thead>
                     <tr>
+                      <th scope="col">N°</th>
                       <th scope="col">Nom</th>
-                      <th scope="col">E-mail</th>
+                      <th scope="col">Progression</th>
                       <th scope="col">Quiz</th>
                       <th scope="col">Score moyen</th>
                       <th scope="col">Dernier score</th>
-                      <th scope="col">Action</th>
                     </tr>
                   </thead>
                   <tbody id="participants-list"></tbody>
@@ -603,16 +613,12 @@
               </div>
             </div>
           </div>
-          <button id="reset-data" class="danger-action" type="button">
-            Réinitialiser les données de test
-          </button>
-          <p id="reset-message" class="form-message" aria-live="polite"></p>
         </section>
       </main>
     </div>
 
-            <footer class="app-footer">
-      <p>  2026 ByteQuest - Abdourahmane Diouf - L1 Informatique</p>
+    <footer class="app-footer">
+      <p>2026 ByteQuest</p>
     </footer>
 
     <script src="script.js" defer></script>
