@@ -1,0 +1,19 @@
+# Cours PDF personnels déposés pour les tests locaux
+cours-a-tester/
+
+# Aperçu local (serveur statique de développement)
+.preview-server.js
+.preview.log
+.preview.pid
+
+# Sauvegardes locales du dépôt
+.backup-2026-10-31/
+
+# Captures d'écran de travail
+screenshot.png
+screenshots-dark-dash.png
+screenshots-gate-final.png
+
+# Sauvegardes personnelles de l'application
+bytequest-fiche-2026-10-29.json
+bytequest-sauvegarde-2026-11-02.json

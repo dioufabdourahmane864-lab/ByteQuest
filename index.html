@@ -1,626 +1,2042 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" dir="ltr">
   <head>
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="ByteQuest, une application interactive pour réviser les bases de l'informatique."
-    />
-    <title>ByteQuest | Réviser l'informatique</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta name="description" content="ByteQuest — apprendre, s'entraîner et mesurer ses progrès en informatique." />
+    <meta id="theme-color" name="theme-color" content="#F4F6FC" />
+    <title>ByteQuest | Votre espace d'apprentissage</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="style.css?v=41" />
+    <script>
+      /* Applique le thème avant le premier rendu (évite le flash blanc). */
+      try {
+        var savedPrefs = JSON.parse(localStorage.getItem('bytequestPrefs') || '{}');
+        if (savedPrefs && savedPrefs.theme === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch (error) { /* préférences illisibles */ }
+    </script>
   </head>
-  <body class="welcome-active">
-    <!--
-      Ces éléments ne contiennent pas de texte : ils servent de couches
-      visuelles. Le CSS leur attribue une image et les fait apparaître à tour de rôle.
-    -->
-    <div class="background-slideshow" aria-hidden="true">
-      <span class="background-slide slide-one"></span>
-      <span class="background-slide slide-two"></span>
-      <span class="background-slide slide-three"></span>
-      <span class="background-slide slide-four"></span>
-      <span class="background-slide slide-five"></span>
-      <span class="background-slide slide-six"></span>
-      <span class="background-slide slide-seven"></span>
-      <span class="background-slide slide-eight"></span>
-      <span class="background-slide slide-nine"></span>
-      <span class="background-slide slide-ten"></span>
-      <span class="background-slide slide-eleven"></span>
-      <span class="background-slide slide-twelve"></span>
-      <span class="background-slide slide-thirteen"></span>
-      <span class="background-slide slide-fourteen"></span>
-      <span class="background-slide slide-fifteen"></span>
-      <span class="background-slide slide-sixteen"></span>
-    </div>
 
-    <!-- Écran d'accueil affiché au-dessus de l'application au chargement.
-      JavaScript lui ajoute la classe is-hidden après le clic sur le bouton.
-    -->
-    <section
-      class="welcome-screen"
-      id="welcome-screen"
-      aria-labelledby="welcome-title"
-    >
-      <!-- Cercles décoratifs animés par le CSS. -->
-      <div class="welcome-glow welcome-glow-one" aria-hidden="true"></div>
-      <div class="welcome-glow welcome-glow-two" aria-hidden="true"></div>
-      <!-- Symboles décoratifs liés à la programmation. -->
-      <div class="welcome-code-stream" aria-hidden="true">
-        <span class="code-symbol symbol-one">&lt;/&gt;</span>
-        <span class="code-symbol symbol-two">01 10</span>
-        <span class="code-symbol symbol-three">{ JS }</span>
-        <span class="code-symbol symbol-four">CSS</span>
-        <span class="code-symbol symbol-five">&lt;div&gt;</span>
-        <span class="code-symbol symbol-six">10101</span>
+  <body class="is-gate">
+    <!-- ============ Écran d'entrée ============ -->
+    <section id="welcome-screen" class="gate" aria-labelledby="welcome-title">
+      <div class="gate-visual">
+        <div class="gate-filigree" aria-hidden="true">
+          <span class="gate-mono">&lt;/&gt;</span>
+          <span class="gate-mono gate-mono--sm">01&nbsp;10&nbsp;11</span>
+          <span class="gate-mono gate-mono--lg">BQ</span>
+          <span class="gate-mono gate-mono--sm">CSS</span>
+          <span class="gate-mono">&lt;div&gt;</span>
+        </div>
+        <div class="gate-typewriter" role="region" aria-label="Présentation de ByteQuest">
+          <p class="gate-typewriter-kicker">ByteQuest · apprendre autrement</p>
+          <p class="gate-typewriter-line">
+            <span id="gate-typewriter-text" aria-hidden="true">Bienvenue sur ByteQuest, ton nouveau compagnon de réussite.</span><span class="gate-typewriter-cursor" aria-hidden="true">|</span>
+          </p>
+          <p class="sr-only" id="gate-typewriter-live" aria-live="polite"></p>
+        </div>
       </div>
-      <!-- Partie visible et lisible de l'écran de bienvenue. -->
-      <div class="welcome-content">
-        <p class="welcome-kicker">Apprendre l'informatique autrement</p>
-        <h1 id="welcome-title">
-          <span>Bienvenue sur</span>
-          ByteQuest
-        </h1>
-        <p class="welcome-slogan">Apprends. Teste. Progresse.</p>
-        <p class="welcome-description">
-          Une plateforme pour apprendre, s'entraîner et mesurer ses progrès en
-          informatique, à ton rythme.
-        </p>
-        <!-- L'identifiant start-app permet à JavaScript de récupérer ce bouton. -->
-        <button
-          class="welcome-button"
-          id="start-app"
-          type="button"
-          title="Lancer le site ByteQuest"
-        >
-          Commencer l'aventure
-          <span aria-hidden="true">&rarr;</span>
-        </button>
-      </div>
-    </section>
 
-    <!-- Conteneur principal de toute l'application. -->
-    <div class="app">
-      <!-- En-tête : nom de l'application et menu de navigation. -->
-      <header class="topbar">
-        <div class="brand-block">
-          <div class="brand-mark" aria-hidden="true">BQ</div>
-          <div>
-            <p class="eyebrow">Mini-projet JavaScript &amp; DOM</p>
-            <h1>ByteQuest</h1>
-            <p class="intro">Apprendre. Pratiquer. Progresser.</p>
-          </div>
+      <div class="gate-panel">
+        <a class="brand" href="#/">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 12 L12 3 L21 12 L12 21 Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8 12 L12 8 L16 12 L12 16 Z" fill="currentColor" opacity=".9"/></svg>
+          </span>
+          <span class="brand-text"><strong>ByteQuest</strong><small data-i18n="brand.tagline">Apprends. Teste. Progresse.</small></span>
+        </a>
+
+        <p class="eyebrow" data-i18n="gate.kicker">Espace d'apprentissage</p>
+        <h1 id="welcome-title" class="gate-title" data-i18n="gate.title">Bienvenue sur ByteQuest</h1>
+        <p class="gate-lead" data-i18n="gate.lead">Connecte-toi ou crée un compte pour ouvrir ton espace de révision. Tes scores, tes fiches et ta progression restent sur cet appareil.</p>
+
+        <ul class="gate-points">
+          <li><span aria-hidden="true">✓</span><span data-i18n="gate.point1">Tes scores et tes fiches restent privés</span></li>
+          <li><span aria-hidden="true">✓</span><span data-i18n="gate.point2">Le tableau de bord s'adapte à ta filière</span></li>
+          <li><span aria-hidden="true">✓</span><span data-i18n="gate.point3">Un espace enseignant pour gérer la classe</span></li>
+        </ul>
+
+        <div class="gate-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="start-app" data-i18n="gate.start">Entrer dans ByteQuest</button>
+          <button type="button" class="btn btn-soft" id="gate-auth" data-i18n="gate.auth">Créer un compte / se connecter</button>
         </div>
 
-        <!-- Chaque bouton affiche un module grâce à son attribut data-module. -->
-        <button
-          class="menu-toggle"
-          id="menu-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="main-menu"
-          aria-label="Ouvrir le menu"
-        >
-          <span></span><span></span><span></span>
-        </button>
-        <nav class="menu" id="main-menu" aria-label="Navigation principale">
-          <button
-            type="button"
-            class="nav-btn nav-home active"
-            data-module="quiz"
-            aria-controls="quiz"
-          >
-            <span aria-hidden="true">⌂</span> Accueil
-          </button>
-          <button
-            type="button"
-            class="nav-btn"
-            data-module="quiz"
-            aria-controls="quiz"
-          >
-            <span aria-hidden="true">?</span> Quiz
-          </button>
-          <button
-            type="button"
-            class="nav-btn"
-            data-module="convert"
-            aria-controls="convert"
-          >
-            <span aria-hidden="true">↔</span> Calcul
-          </button>
-          <button
-            type="button"
-            class="nav-btn"
-            data-module="flashcards"
-            aria-controls="flashcards"
-          >
-            <span aria-hidden="true">▣</span> Flashcards
-          </button>
-          <button
-            type="button"
-            class="nav-btn"
-            data-module="stats"
-            aria-controls="stats"
-          >
-            <span aria-hidden="true">↗</span> Statistiques
-          </button>
-          <button
-            type="button"
-            class="nav-btn"
-            data-module="participants"
-            aria-controls="participants"
-          >
-            <span aria-hidden="true">•••</span> Participants
-          </button>
-        </nav>
-        <button id="logout-button" class="text-link" type="button" hidden>
-          Se déconnecter
-        </button>
-      </header>
-
-      <main>
-        <!-- Module 1 : parcours interactif du quiz. -->
-        <section id="quiz" class="module active" aria-labelledby="quiz-title">
-          <div id="quiz-intro" class="quiz-intro">
-            <span class="learning-badge">Évaluation interactive</span>
-            <h2 id="quiz-title">Quiz informatique</h2>
-            <p>
-              Testez vos connaissances, recevez une correction immédiate et
-              identifiez les notions à renforcer.
-            </p>
-            <div class="quiz-meta-grid">
-              <span><strong>20</strong> questions</span>
-              <span><strong>Débutant</strong> niveau</span>
-              <span><strong>Informatique</strong> matière</span>
-              <span><strong>Sans limite</strong> temps</span>
+        <div class="gate-teacher">
+          <button type="button" class="gate-teacher-toggle" id="gate-teacher-toggle" aria-expanded="false" aria-controls="gate-teacher-form" data-i18n="gate.teacher">Accès enseignant / admin</button>
+          <form class="gate-teacher-form" id="gate-teacher-form" hidden novalidate>
+            <p class="gate-teacher-lead" id="gate-teacher-lead">Saisis ton nom (ou identifiant) et ton mot de passe administrateur.</p>
+            <label class="sr-only" for="gate-teacher-name" id="gate-teacher-name-label">Nom ou identifiant</label>
+            <input id="gate-teacher-name" type="text" maxlength="60" autocomplete="username" placeholder="Ex. : M. Diallo" />
+            <div class="auth-field" id="gate-teacher-login-field" hidden>
+              <label for="gate-teacher-login">Identifiant / e-mail</label>
+              <input id="gate-teacher-login" type="text" maxlength="60" autocomplete="username" placeholder="Ex. : diallo@ecole.sn" />
             </div>
-            <div id="quiz-auth" class="quiz-auth">
-              <p class="stats-intro">
-                Démonstration pédagogique : les comptes et les résultats sont
-                enregistrés uniquement dans ce navigateur et ne sont pas
-                sécurisés pour un usage réel.
-              </p>
-              <div
-                class="auth-mode-switch"
-                role="tablist"
-                aria-label="Sélection du mode d'inscription"
-              >
-                <button
-                  type="button"
-                  class="auth-mode is-active"
-                  data-auth-mode="signup"
-                  aria-selected="true"
-                >
-                  Inscription
-                </button>
-                <button
-                  type="button"
-                  class="auth-mode"
-                  data-auth-mode="login"
-                  aria-selected="false"
-                >
-                  Se connecter
-                </button>
-              </div>
-              <form
-                id="quiz-registration-form"
-                class="participant-form"
-                data-auth-mode="signup"
-                novalidate
-              >
-                <div id="signup-name-wrapper" class="auth-field">
-                  <label for="participant-name">Nom</label>
-                  <input
-                    id="participant-name"
-                    type="text"
-                    maxlength="80"
-                    placeholder="Ex. : Amina Diop"
-                    required
-                  />
-                </div>
-                <label for="participant-email">E-mail</label>
-                <input
-                  id="participant-email"
-                  type="email"
-                  placeholder="exemple@email.com"
-                  required
-                />
-                <div id="signup-password-wrapper" class="auth-field">
-                  <label for="participant-password">Mot de passe</label>
-                  <input
-                    id="participant-password"
-                    type="password"
-                    minlength="6"
-                    maxlength="256"
-                    autocomplete="current-password"
-                    placeholder="Au moins 6 caractères"
-                    required
-                  />
-                </div>
-                <button
-                  id="quiz-auth-submit"
-                  class="secondary-action"
-                  type="submit"
-                >
-                  S'inscrire
-                </button>
-                <p class="auth-switch-line">
-                  <span id="auth-switch-text">Vous avez déjà un compte ?</span>
-                  <button
-                    id="auth-switch-button"
-                    type="button"
-                    class="text-link"
-                  >
-                    Se connecter
-                  </button>
-                </p>
-              </form>
-              <p
-                id="participant-message"
-                class="form-message"
-                aria-live="polite"
-              ></p>
+            <label class="sr-only" for="gate-teacher-code" id="gate-teacher-password-label">Mot de passe administrateur</label>
+            <div class="gate-teacher-row">
+              <input id="gate-teacher-code" type="password" maxlength="60" autocomplete="current-password" placeholder="Ton mot de passe" />
             </div>
-            <button id="start-quiz" class="primary-action" type="button">
-              Commencer le Quiz
-            </button>
-          </div>
+            <div class="auth-field" id="gate-teacher-confirm-field" hidden>
+              <label for="gate-teacher-confirm">Confirmer le mot de passe</label>
+              <input id="gate-teacher-confirm" type="password" maxlength="60" autocomplete="new-password" />
+            </div>
+            <button type="submit" id="gate-teacher-submit" class="btn btn-soft">Entrer</button>
+            <p class="form-message" id="gate-teacher-message" role="status" aria-live="polite"></p>
+          </form>
+        </div>
 
-          <div
-            id="quiz-content"
-            class="quiz-study is-hidden"
-            aria-live="polite"
-          ></div>
-          <div
-            id="quiz-result"
-            class="quiz-result is-hidden"
-            aria-live="polite"
-          ></div>
-        </section>
-
-        <!-- Module 2 : conversion et calculs entre bases. -->
-        <section id="convert" class="module" aria-labelledby="convert-title">
-          <h2 id="convert-title">Conversion et calcul</h2>
-          <div class="converter-cards">
-            <form class="converter-card" id="converter-form">
-              <div class="card-heading">
-                <span class="card-icon" aria-hidden="true">↔</span>
-                <div>
-                  <p class="card-kicker">Base numérique</p>
-                  <h3>Conversion de nombres</h3>
-                </div>
-              </div>
-              <div class="field-grid conversion-fields">
-                <div>
-                  <label for="conversion-number">Nombre</label>
-                  <input
-                    id="conversion-number"
-                    type="text"
-                    inputmode="text"
-                    placeholder="Ex. : 1010"
-                    autocomplete="off"
-                  />
-                </div>
-                <div>
-                  <label for="conversion-base">Base d'origine</label>
-                  <select id="conversion-base">
-                    <option value="2">Binaire (base 2)</option>
-                    <option value="8">Octale (base 8)</option>
-                    <option value="10" selected>Décimale (base 10)</option>
-                    <option value="16">Hexadécimale (base 16)</option>
-                  </select>
-                </div>
-              </div>
-              <button id="convert-btn" type="submit">Convertir</button>
-              <p
-                class="form-message"
-                id="conversion-result"
-                aria-live="polite"
-              ></p>
-              <div class="table-wrapper">
-                <table class="number-table conversion-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Base</th>
-                      <th scope="col">Valeur</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">Binaire (2)</th>
-                      <td id="conversion-binary">-</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Octale (8)</th>
-                      <td id="conversion-octal">-</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Décimale (10)</th>
-                      <td id="conversion-decimal">-</td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Hexadécimale (16)</th>
-                      <td id="conversion-hexadecimal">-</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </form>
-
-            <form class="converter-card" id="calculation-form">
-              <div class="card-heading">
-                <span class="card-icon" aria-hidden="true">±</span>
-                <div>
-                  <p class="card-kicker">Arithmétique</p>
-                  <h3>Calcul entre nombres</h3>
-                </div>
-              </div>
-              <div class="calculation-settings">
-                <div>
-                  <label for="calculation-base">Base de calcul</label>
-                  <select id="calculation-base">
-                    <option value="2">Binaire (base 2)</option>
-                    <option value="8">Octale (base 8)</option>
-                    <option value="10" selected>Décimale (base 10)</option>
-                    <option value="16">Hexadécimale (base 16)</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="calculation-operation">Opération</label>
-                  <select id="calculation-operation" aria-label="Opération">
-                    <option value="+">+ Addition</option>
-                    <option value="-">- Soustraction</option>
-                    <option value="*">× Multiplication</option>
-                    <option value="/">÷ Division</option>
-                  </select>
-                </div>
-              </div>
-              <div class="calculation-inputs">
-                <div>
-                  <label for="first-number">Premier nombre</label>
-                  <input
-                    id="first-number"
-                    type="text"
-                    inputmode="text"
-                    placeholder="Ex. : 1010"
-                    autocomplete="off"
-                  />
-                </div>
-                <span
-                  class="operation-preview"
-                  id="operation-preview"
-                  aria-hidden="true"
-                  >+</span
-                >
-                <div>
-                  <label for="second-number">Deuxième nombre</label>
-                  <input
-                    id="second-number"
-                    type="text"
-                    inputmode="text"
-                    placeholder="Ex. : 11"
-                    autocomplete="off"
-                  />
-                </div>
-              </div>
-              <button id="calculate-btn" type="submit">Calculer</button>
-              <div
-                class="calculation-output"
-                id="calculation-result"
-                aria-live="polite"
-              >
-                <p class="form-message"></p>
-                <p class="equation" id="calculation-equation">
-                  Le résultat apparaîtra ici.
-                </p>
-                <p class="decimal-explanation" id="calculation-explanation"></p>
-              </div>
-            </form>
-          </div>
-        </section>
-
-        <!-- Module 3 : parcours pédagogique de flashcards. -->
-        <section
-          id="flashcards"
-          class="module"
-          aria-labelledby="flashcards-title"
-        >
-          <div id="flashcards-intro" class="flashcards-intro">
-            <span class="learning-badge">Mode apprentissage</span>
-            <h2 id="flashcards-title">Mode Flashcards</h2>
-            <p>
-              Testez vos connaissances et apprenez progressivement. Lisez la
-              question, réfléchissez, puis révélez la réponse et son
-              explication.
-            </p>
-            <div class="flashcards-start-options">
-              <label for="flashcard-category">Choisir une catégorie</label>
-              <select id="flashcard-category">
-                <option value="all">Toutes les catégories</option>
-                <option value="algorithmique">Algorithmique</option>
-                <option value="bases">Bases numériques</option>
-                <option value="programmation">Programmation</option>
-                <option value="web">Informatique et web</option>
+        <div class="gate-session panel" id="gate-session" hidden>
+          <span class="chip chip-amber" id="gate-session-badge" data-i18n="auth.lock.badge">Session verrouillée</span>
+          <h2 id="gate-session-title" data-i18n="auth.lock.title">Retrouve ton espace</h2>
+          <p class="gate-session-lead" id="gate-session-lead" data-i18n="auth.lock.lead">La déconnexion a fermé toutes les pages. Connecte-toi avec tes identifiants pour rouvrir ton tableau de bord.</p>
+          <form id="gate-session-form" class="participant-form" novalidate>
+            <div class="auth-field" id="gate-name-field" hidden>
+              <label for="gate-session-name" data-i18n="quiz.name.label">Nom</label>
+              <input id="gate-session-name" type="text" maxlength="80" autocomplete="name" data-i18n-placeholder="ph.name" placeholder="Ex. : Amina Diop" />
+            </div>
+            <div class="auth-field" id="gate-statut-field" hidden>
+              <label for="gate-session-statut" data-i18n="statut.label">Statut</label>
+              <select id="gate-session-statut" class="select">
+                <option value="" data-i18n="statut.none">Choisir mon statut</option>
+                <option value="eleve" data-i18n="statut.eleve">Élève</option>
+                <option value="etudiant" data-i18n="statut.etudiant">Étudiant à l'université</option>
+                <option value="formation" data-i18n="statut.formation">En formation</option>
+                <option value="prof" data-i18n="statut.prof">Professeur</option>
               </select>
             </div>
-            <button id="start-flashcards" class="primary-action" type="button">
-              Commencer les Flashcards
+            <div class="auth-field" id="gate-niveau-field" hidden>
+              <label for="gate-session-niveau" data-i18n="niveau.label">Niveau</label>
+              <select id="gate-session-niveau" class="select" data-niveau-select>
+                <option value="" data-i18n="niveau.none">Choisir mon niveau</option>
+                <option value="college" data-i18n="niveau.college">3e (collège)</option>
+                <option value="terminale-s" data-i18n="niveau.terminale-s">Terminale S</option>
+                <option value="terminale-l" data-i18n="niveau.terminale-l">Terminale L</option>
+              </select>
+            </div>
+            <div class="auth-field" id="gate-filiere-field" hidden>
+              <label for="gate-session-filiere" data-i18n="filiere.label">Filière</label>
+              <input id="gate-session-filiere" type="text" maxlength="60" list="filiere-suggestions" data-i18n-placeholder="ph.filiere" placeholder="Ex. : Informatique" autocomplete="off" />
+              <small class="admin-hint" data-i18n="filiere.hint">Obligatoire pour les profils universitaires et en formation professionnelle.</small>
+            </div>
+            <div class="auth-field">
+              <label for="gate-session-email" id="gate-email-label" data-i18n="quiz.email.label">E-mail</label>
+              <input id="gate-session-email" type="text" inputmode="email" autocomplete="username" data-i18n-placeholder="ph.email" placeholder="exemple@email.com" required />
+            </div>
+            <div class="auth-field">
+              <label for="gate-session-password" data-i18n="quiz.password.label">Mot de passe</label>
+              <input id="gate-session-password" type="password" minlength="6" maxlength="256" autocomplete="current-password" data-i18n-placeholder="ph.password" placeholder="Au moins 6 caractères" required />
+            </div>
+            <button type="submit" class="primary-action" id="gate-session-submit">Se connecter</button>
+            <p class="form-message" id="gate-session-message" role="status" aria-live="polite"></p>
+            <button type="button" class="link-btn" id="gate-session-toggle">Créer un compte</button>
+          </form>
+        </div>
+
+        <div class="gate-utilities">
+          <span class="gate-util-label" data-i18n="gate.backup">Sauvegarde portative</span>
+          <button type="button" class="link-btn" id="gate-export" data-i18n="backup.export">Télécharger ma sauvegarde</button>
+          <button type="button" class="link-btn" id="gate-import" data-i18n="backup.import">Restaurer un fichier</button>
+          <input type="file" id="gate-import-file" accept="application/json" hidden />
+        </div>
+
+        <div class="gate-lang">
+          <label class="select-label" for="gate-lang-select" data-i18n="settings.language">Langue</label>
+          <select id="gate-lang-select" class="select" data-i18n-aria="a11y.language" aria-label="Langue de l'interface">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+            <option value="wo">Wolof</option>
+            <option value="zh">简体中文</option>
+            <option value="ar">العربية</option>
+            <option value="es">Español</option>
+            <option value="pt">Português</option>
+            <option value="de">Deutsch</option>
+          </select>
+        </div>
+
+        <p class="gate-note" data-i18n="gate.note">Démonstration pédagogique : aucun compte n'est envoyé sur Internet, tout reste dans ce navigateur.</p>
+      </div>
+
+    </section>
+
+    <!-- ============ Application ============ -->
+    <div class="app-shell" id="app-shell">
+      <aside class="sidebar" data-i18n-aria="a11y.mainNav" aria-label="Navigation principale">
+        <a class="brand" href="#/">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+          <span class="brand-text"><strong>ByteQuest</strong><small data-i18n="brand.tagline">Apprends. Teste. Progresse.</small></span>
+        </a>
+
+        <nav class="sidebar-nav" id="main-menu" data-i18n-aria="a11y.modules" aria-label="Modules">
+          <div class="nav-label" data-i18n="menu.label">Menu</div>
+
+          <button type="button" class="nav-btn active" data-module="dashboard" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+            <span data-i18n="menu.dashboard">Tableau de bord</span>
+          </button>
+          <button type="button" class="nav-btn" data-module="quiz">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6 L14.4 14.4 M14.4 9.6 L9.6 14.4" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <span data-i18n="menu.quiz">Quiz</span>
+          </button>
+          <button type="button" class="nav-btn" data-module="flashcards">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="8.5" height="10" rx="1.6"/><rect x="14" y="9" width="8" height="10" rx="1.6"/></svg>
+            <span data-i18n="menu.flashcards">Flashcards</span>
+          </button>
+          <button type="button" class="nav-btn" data-module="convert" id="nav-convert">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9 H18 M18 9 L14.5 5.5 M18 15 H6 M6 15 L9.5 18.5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="menu.convert">Conversion &amp; calcul</span>
+          </button>
+          <button type="button" class="nav-btn" data-module="notes">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 4 H13 L18.5 9.5 V20 H5.5 Z" stroke-width="1.9" stroke-linejoin="round"/><path d="M12.5 4 V9.5 H18.5" stroke-width="1.9" stroke-linejoin="round"/></svg>
+            <span>Mes cours</span>
+          </button>
+          <button type="button" class="nav-btn" data-module="td" id="nav-td">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4 H18 V20 H6 Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5 H15 M9 12 H15 M9 15.5 H13" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>TD &amp; correction</span>
+          </button>
+          <button type="button" class="nav-btn" data-module="classes" id="nav-classes">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5 H20 V16 H4 Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 20 H15 M12 16 V20" stroke-width="1.8" stroke-linecap="round"/><path d="M8 9 H16 M8 12.5 H13" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span id="nav-classes-label">Espace Professeur</span>
+          </button>
+          <button type="button" class="nav-btn" data-module="stats">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20 V13 M10 20 V8 M16 20 V11 M22 20 V4" stroke-width="2.1" stroke-linecap="round"/></svg>
+            <span data-i18n="menu.stats">Statistiques</span>
+          </button>
+          <button type="button" class="nav-btn" data-module="participants">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20 C3.4 16.6 6 14.4 9 14.4 C12 14.4 14.6 16.6 15.2 20" stroke-width="1.9" stroke-linecap="round"/><circle cx="17.4" cy="9" r="2.6" opacity=".6"/></svg>
+            <span data-i18n="menu.participants">Participants</span>
+          </button>
+          <button type="button" class="nav-btn" data-module="admin" id="nav-admin" hidden>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 L19 6 V12 C19 16.4 16 19.6 12 21 C8 19.6 5 16.4 5 12 V6 Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 12.2 L11.2 14.2 L15 10.2" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="admin.nav">Administration</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-help">
+          <p class="help-title">Besoin d'aide ?</p>
+          <p class="help-text">Un souci pour utiliser ByteQuest ?</p>
+          <button type="button" class="help-btn help-btn-guide" id="help-guide-open">Guide d'utilisation</button>
+          <button type="button" class="help-btn" id="sidebar-help">Contacter l'équipe</button>
+        </div>
+
+        <div class="sidebar-user" id="sidebar-user" hidden>
+          <span class="avatar avatar-sm" id="sidebar-avatar" aria-hidden="true">B</span>
+          <span class="sidebar-user-text">
+            <strong id="sidebar-name">Étudiant</strong>
+            <small id="sidebar-role" data-i18n="user.role.student">Étudiant</small>
+          </span>
+        </div>
+      </aside>
+
+      <main class="app-body">
+        <header class="topbar" id="topbar">
+          <div class="topbar-left">
+            <button type="button" class="icon-btn menu-toggle" id="menu-toggle" data-i18n-aria="a11y.menuOpen" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-menu">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7 H20 M4 12 H20 M4 17 H20" stroke-width="2" stroke-linecap="round"/></svg>
             </button>
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke-width="1.9"/><path d="M16 16 L20.5 20.5" stroke-width="1.9" stroke-linecap="round"/></svg>
+              <input type="search" id="search-input" placeholder="Rechercher un module, un thème…" data-i18n-placeholder="topbar.search" data-i18n-aria="a11y.search" aria-label="Rechercher un module" autocomplete="off" />
+              <kbd>⌘K</kbd>
+            </div>
+            <div class="search-results" id="search-results" hidden></div>
           </div>
 
-          <div id="flashcards-study" class="flashcards-study is-hidden">
-            <div class="flashcards-toolbar">
-              <div>
-                <span class="card-kicker">Parcours en cours</span>
-                <strong id="flashcard-category-label"
-                  >Toutes les catégories</strong
-                >
-              </div>
-              <button
-                id="reset-flashcards"
-                class="secondary-action"
-                type="button"
-              >
-                Recommencer
+          <div class="topbar-right">
+            <span class="topbar-date" id="topbar-date"></span>
+            <span class="topbar-clock" id="topbar-clock" aria-hidden="true"></span>
+
+            <button type="button" class="icon-btn" id="topbar-messages" data-module="classes" aria-label="Messagerie des classes" title="Messagerie des classes">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5 H20 V16.5 H9 L4.5 20 V5.5 Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9.5 H16 M8 12.8 H13" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+
+            <button type="button" class="icon-btn" id="settings-btn" data-i18n-aria="a11y.settings" aria-label="Paramètres" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke-width="1.9"/><path d="M12 3.5 V6 M12 18 V20.5 M3.5 12 H6 M18 12 H20.5 M6 6 L7.8 7.8 M16.2 16.2 L18 18 M18 6 L16.2 7.8 M7.8 16.2 L6 18" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+
+            <div class="notif-wrap">
+              <button type="button" class="icon-btn notif-btn" id="notif-btn" data-i18n-aria="a11y.notifications" aria-label="Notifications" aria-expanded="false" aria-haspopup="true">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9.5 C6 6.2 8.7 3.5 12 3.5 C15.3 3.5 18 6.2 18 9.5 C18 13.5 19.5 15.5 19.5 15.5 H4.5 C4.5 15.5 6 13.5 6 9.5 Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18.5 A2.2 2.2 0 0 0 14 18.5" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <span class="notif-badge" id="notif-badge" hidden>0</span>
               </button>
-            </div>
-            <div class="flashcard-progress-heading">
-              <span id="flashcard-progress-label">Carte 1 / 19</span>
-              <span id="flashcard-progress-percent">0 %</span>
-            </div>
-            <div
-              class="flashcard-progress-track"
-              role="progressbar"
-              aria-label="Progression des flashcards"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow="0"
-            >
-              <div
-                id="flashcard-progress-bar"
-                class="flashcard-progress-bar"
-              ></div>
+              <div class="notif-panel" id="notif-panel" role="dialog" data-i18n-aria="a11y.notifications" aria-label="Notifications" hidden>
+                <div class="notif-head">
+                  <strong data-i18n="notif.title">Notifications</strong>
+                  <button type="button" class="link-btn" id="notif-clear" data-i18n="notif.clear">Tout effacer</button>
+                </div>
+                <ul class="notif-list" id="notif-list"></ul>
+                <p class="notif-empty" id="notif-empty" data-i18n="notif.empty">Aucune notification</p>
+              </div>
             </div>
 
-            <article id="flashcard-card" class="learning-card">
-              <div class="learning-card-topline">
-                <span id="flashcard-number">FLASHCARD 01</span>
-                <span id="flashcard-category-badge" class="category-pill"
-                  >Algorithmique</span
-                >
+            <div class="user-chip" id="user-chip" hidden>
+              <span class="avatar avatar-sm" id="user-chip-avatar" aria-hidden="true">B</span>
+              <span class="user-chip-text">
+                <strong id="user-chip-name">Étudiant</strong>
+                <small id="user-chip-role" data-i18n="user.role.student">Étudiant</small>
+              </span>
+            </div>
+
+            <button type="button" class="logout-btn" id="logout-button" hidden data-i18n="auth.logout">Se déconnecter</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <!-- ============ Tableau de bord ============ -->
+          <section id="dashboard" class="module active" aria-labelledby="dashboard-title">
+                        <div class="dash-head">
+              <div>
+                <h1>Tableau de bord</h1>
+                <p>Vue d'ensemble de vos cours, devoirs et corrections.</p>
               </div>
-              <div id="flashcard-question-view">
-                <p class="content-label">Question</p>
-                <h3 id="flashcard-question"></h3>
-                <p class="thinking-prompt">
-                  Réfléchissez quelques secondes avant de révéler la réponse.
-                </p>
-                <button id="reveal-answer" class="primary-action" type="button">
-                  Voir la réponse
-                </button>
-              </div>
-              <div id="flashcard-answer-view" class="is-hidden">
-                <div class="learning-section answer-section">
-                  <p class="content-label">Réponse</p>
-                  <p id="flashcard-answer"></p>
-                </div>
-                <div class="learning-section">
-                  <p class="content-label">Explication simple</p>
-                  <p id="flashcard-explanation"></p>
-                </div>
-                <div class="learning-section example-section">
-                  <p class="content-label">Exemple</p>
-                  <p id="flashcard-example"></p>
-                </div>
-                <div class="takeaway-section">
-                  <p class="content-label">À retenir</p>
-                  <p id="flashcard-takeaway"></p>
-                </div>
-                <div class="self-check">
-                  <p>Avez-vous compris cette notion ?</p>
-                  <div class="self-check-actions">
-                    <button
-                      id="understood-card"
-                      class="success-action"
-                      type="button"
-                    >
-                      Oui, j'ai compris
+              <span class="dash-head-role" id="dash-head-role">Étudiant</span>
+            </div>
+            <div class="dash-grid">
+              <div class="dash-main">
+
+                                <section class="edu-hero" aria-labelledby="dashboard-title">
+                  <div class="edu-hero-copy">
+                    <button type="button" class="edu-hero-chip" id="hero-profile" aria-label="Modifier mon profil">
+                      <span class="edu-hero-dot" aria-hidden="true"></span>
+                      <span id="hero-profile-label">Compléter mon profil</span>
                     </button>
-                    <button
-                      id="review-card"
-                      class="review-action"
-                      type="button"
-                    >
-                      À revoir
+                    <h2 id="dashboard-title">Bonjour <span id="hero-role-prefix"></span><span id="hero-name">Étudiant</span> !</h2>
+                    <p class="edu-hero-lead" id="dashboard-greeting">Aujourd'hui, vos cours et vos corrections sont réunis ici.</p>
+                    <button type="button" class="edu-hero-btn" data-module="classes">En savoir plus</button>
+                  </div>
+                  <div class="edu-hero-art" aria-hidden="true">
+                    <img class="hero-art-img" src="IMG/hero-grad.webp" width="636" height="553" alt="" decoding="async" />
+                  </div>
+                </section>
+
+                <section class="dash-section" aria-labelledby="dash-classes-title">
+                  <div class="dash-section-head">
+                    <h3 id="dash-classes-title">Classes</h3>
+                    <button type="button" class="view-all" data-module="notes">Voir tout <span aria-hidden="true">›</span></button>
+                  </div>
+                  <div class="class-grid" id="dash-class-grid">
+                    <button type="button" class="class-card is-deep" data-module="quiz">
+                      <h4>Informatique – UNIT III</h4>
+                      <span class="class-avatars" aria-hidden="true">
+                        <span class="mini-avatar">AM</span><span class="mini-avatar">SD</span><span class="mini-avatar">BK</span><span class="more">+4</span>
+                      </span>
+                      <span class="class-meta">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5 V19 H20 V7.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 7.5 L12 3.5 L20 7.5 L12 11.5 Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                        <span>20 supports</span>
+                      </span>
+                      <span class="class-meta">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 11.5 V16 M12 8.2 V8.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <span>Enseignant : Équipe ByteQuest</span>
+                      </span>
+                    </button>
+                    <button type="button" class="class-card is-mid" data-module="flashcards">
+                      <h4>Informatique – UNIT II</h4>
+                      <span class="class-avatars" aria-hidden="true">
+                        <span class="mini-avatar">LB</span><span class="mini-avatar">NT</span><span class="mini-avatar">FC</span><span class="more">+2</span>
+                      </span>
+                      <span class="class-meta">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5 V19 H20 V7.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 7.5 L12 3.5 L20 7.5 L12 11.5 Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                        <span>19 supports</span>
+                      </span>
+                      <span class="class-meta">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 11.5 V16 M12 8.2 V8.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <span>Enseignant : Équipe ByteQuest</span>
+                      </span>
+                    </button>
+                    <button type="button" class="class-card is-soft" data-module="notes">
+                      <h4>UNIT I</h4>
+                      <span class="class-avatars" aria-hidden="true">
+                        <span class="mini-avatar">KD</span><span class="mini-avatar">SG</span><span class="more">+4</span>
+                      </span>
+                      <span class="class-meta">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5 V19 H20 V7.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 7.5 L12 3.5 L20 7.5 L12 11.5 Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                        <span>16 supports</span>
+                      </span>
+                      <span class="class-meta">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M12 11.5 V16 M12 8.2 V8.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        <span>Enseignant : Équipe ByteQuest</span>
+                      </span>
                     </button>
                   </div>
+                </section>
+
+                <section class="panel activity-panel" aria-labelledby="activity-title">
+                  <div class="activity-head">
+                    <h3 id="activity-title">Cours / Activités</h3>
+                    <button type="button" class="edu-pill-btn" data-module="classes">Voir tout</button>
+                  </div>
+                  <div class="activity-table-wrap">
+                    <table class="activity-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Classe / Module</th>
+                          <th scope="col">Nom</th>
+                          <th scope="col">Participants</th>
+                          <th scope="col">Date</th>
+                          <th scope="col">Support</th>
+                          <th scope="col">Statut</th>
+                        </tr>
+                      </thead>
+                      <tbody id="dash-activity-body"></tbody>
+                    </table>
+                  </div>
+                  <p class="activity-note" id="dash-activity-note" hidden></p>
+                </section>
+
+                <div class="panel progress-panel">
+                  <div class="panel-head">
+                    <span class="panel-title" data-i18n="progress.title">Progression globale</span>
+                    <span class="chip chip-mint" data-i18n="progress.live">Live</span>
+                  </div>
+                  <div class="progress-body">
+                    <div class="donut">
+                      <svg viewBox="0 0 124 124" aria-hidden="true">
+                        <circle cx="62" cy="62" r="54" fill="none" stroke="var(--donut-track)" stroke-width="10"/>
+                        <circle cx="62" cy="62" r="54" fill="none" stroke="url(#donut-grad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="339.292" id="donut-ring" transform="rotate(-90 62 62)"/>
+                        <defs><linearGradient id="donut-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818CF8"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
+                      </svg>
+                      <span class="donut-value" id="donut-value">0%</span>
+                    </div>
+                    <div class="progress-copy">
+                      <p class="progress-caption" data-i18n="progress.caption">Tu es en route, la régularité fera le reste.</p>
+                      <ul class="legend">
+                        <li><span class="legend-dot is-mint"></span><span data-i18n="stat.best">Meilleur score</span><strong id="legend-best">—</strong></li>
+                        <li><span class="legend-dot is-indigo"></span><span data-i18n="stat.average">Moyenne</span><strong id="legend-average">—</strong></li>
+                        <li><span class="legend-dot is-rose"></span><span data-i18n="stat.cards">Cartes comprises</span><strong id="legend-cards">0 / 19</strong></li>
+                        <li><span class="legend-dot is-slate"></span><span data-i18n="stat.quizzes">Quiz terminés</span><strong id="legend-quizzes">0</strong></li>
+                      </ul>
+                      <p class="progress-tip" id="progress-tip" data-i18n="progress.tip">Lance ton premier quiz pour voir ta progression.</p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <aside class="dash-rail">
+                <section class="panel rail-profile-card" aria-labelledby="rail-name">
+                  <button type="button" class="rail-avatar-wrap" id="rail-photo-btn" aria-label="Ajouter une photo de profil" title="Ajouter une photo">
+                    <span class="rail-avatar" id="rail-avatar" aria-hidden="true">B</span>
+                    <span class="rail-avatar-edit" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none"><path d="M4 8.5 H7 L8.6 6 H15.4 L17 8.5 H20 V19 H4 Z" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.2" stroke-width="1.8"/></svg>
+                    </span>
+                  </button>
+                  <input type="file" id="dashboard-photo-input" accept="image/*" hidden />
+                  <strong id="rail-name">Étudiant</strong>
+                  <small id="rail-role">Étudiant</small>
+                  <dl class="rail-facts">
+                    <div><dt>Filière</dt><dd id="rail-filiere">—</dd></div>
+                    <div><dt>Niveau</dt><dd id="rail-niveau">—</dd></div>
+                    <div><dt>Classes</dt><dd id="rail-classes">Aucune</dd></div>
+                  </dl>
+                  <div class="rail-contact">
+                    <button type="button" class="rail-contact-btn" data-module="classes" aria-label="Messagerie des classes" title="Messagerie des classes">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5 H20 V16.5 H9 L4.5 20 V5.5 Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9.5 H16 M8 12.8 H13" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    </button>
+                    <a class="rail-contact-btn" id="rail-contact-mail" href="mailto:" aria-label="Envoyer un e-mail" title="Envoyer un e-mail">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.2" stroke-width="1.8"/><path d="M4 7 L12 13 L20 7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </a>
+                  </div>
+                  <button type="button" class="rail-profile-pill" id="rail-profile-btn" aria-label="Modifier mon profil" title="Modifier mon profil">Profil</button>
+                </section>
+
+                <section class="panel calendar-card" aria-labelledby="cal-month">
+                  <div class="panel-head">
+                    <span class="panel-title" data-i18n="calendar.title">Calendrier</span>
+                    <span class="cal-nav">
+                      <button type="button" class="cal-nav-btn" id="cal-prev" data-i18n-aria="a11y.prevMonth" aria-label="Mois précédent">‹</button>
+                      <button type="button" class="cal-nav-btn" id="cal-next" data-i18n-aria="a11y.nextMonth" aria-label="Mois suivant">›</button>
+                    </span>
+                  </div>
+                  <p class="cal-caption" id="cal-month">—</p>
+                  <div class="cal-weekdays" id="cal-weekdays"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+                  <div class="cal-grid" id="cal-grid"></div>
+                  <div class="cal-legend">
+                    <span class="cal-dot is-today"></span><span data-i18n="exam.today">Aujourd'hui</span>
+                    <span class="cal-dot is-exam"></span><span data-i18n="exam.target">Ton examen</span>
+                  </div>
+                  <div class="exam-row">
+                    <label for="exam-date" data-i18n="exam.title">Mon examen</label>
+                    <input type="date" id="exam-date" data-i18n-aria="a11y.examDate" aria-label="Date de l'examen" title="jj/mm/aaaa" />
+                    <span class="exam-hint" id="exam-hint" data-i18n="exam.empty">Aucune date enregistrée.</span>
+                  </div>
+                </section>
+
+                <section class="panel reminders-card">
+                  <div class="panel-head">
+                    <span class="panel-title" data-i18n="reminders.title">Rappels</span>
+                  </div>
+                  <ul class="reminders">
+                    <li class="reminder">
+                      <span class="reminder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9.5 C6 6.2 8.7 3.5 12 3.5 C15.3 3.5 18 6.2 18 9.5 C18 13.5 19.5 15.5 19.5 15.5 H4.5 C4.5 15.5 6 13.5 6 9.5 Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18.5 A2.2 2.2 0 0 0 14 18.5" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                      <span class="reminder-body"><strong>Quiz – Les bases</strong><small>19 nov. 2026, jeudi</small></span>
+                    </li>
+                    <li class="reminder">
+                      <span class="reminder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9.5 C6 6.2 8.7 3.5 12 3.5 C15.3 3.5 18 6.2 18 9.5 C18 13.5 19.5 15.5 19.5 15.5 H4.5 C4.5 15.5 6 13.5 6 9.5 Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18.5 A2.2 2.2 0 0 0 14 18.5" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                      <span class="reminder-body"><strong>Fiche – Conversion binaire</strong><small>21 nov. 2026, samedi</small></span>
+                    </li>
+                    <li class="reminder">
+                      <span class="reminder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9.5 C6 6.2 8.7 3.5 12 3.5 C15.3 3.5 18 6.2 18 9.5 C18 13.5 19.5 15.5 19.5 15.5 H4.5 C4.5 15.5 6 13.5 6 9.5 Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18.5 A2.2 2.2 0 0 0 14 18.5" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                      <span class="reminder-body"><strong>Examen blanc – Chapitre 3</strong><small>25 nov. 2026, mercredi</small></span>
+                    </li>
+                    <li class="reminder is-muted">
+                      <span class="reminder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M6 9.5 C6 6.2 8.7 3.5 12 3.5 C15.3 3.5 18 6.2 18 9.5 C18 13.5 19.5 15.5 19.5 15.5 H4.5 C4.5 15.5 6 13.5 6 9.5 Z" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 18.5 A2.2 2.2 0 0 0 14 18.5" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+                      <span class="reminder-body"><strong>Quiz – Algorithmique</strong><small>28 nov. 2026, samedi</small></span>
+                    </li>
+                  </ul>
+                </section>
+
+                <section class="panel">
+                  <div class="panel-head">
+                    <span class="panel-title" data-i18n="quick.title">Liens rapides</span>
+                    <button type="button" class="link-btn" data-module="quiz" data-i18n="quick.go">Aller →</button>
+                  </div>
+                  <div class="quick-grid">
+                    <button type="button" class="quick-link" data-module="quiz"><span aria-hidden="true">?</span><span data-i18n="quick.quiz">Quiz</span></button>
+                    <button type="button" class="quick-link" data-module="flashcards"><span aria-hidden="true">▤</span><span data-i18n="quick.cards">Cartes</span></button>
+                  </div>
+                </section>
+
+                <div class="panel timer-panel">
+                  <div class="panel-head">
+                    <span class="panel-title" data-i18n="timer.title">Concentration</span>
+                    <span class="chip" id="timer-status" data-i18n="timer.ready">Prêt</span>
+                  </div>
+                  <div class="timer-body">
+                    <div class="timer-ring">
+                      <svg viewBox="0 0 120 120" aria-hidden="true">
+                        <circle cx="60" cy="60" r="52" fill="none" stroke="var(--donut-track)" stroke-width="7"/>
+                        <circle cx="60" cy="60" r="52" fill="none" stroke="url(#timer-grad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.726" stroke-dashoffset="326.726" id="timer-ring" transform="rotate(-90 60 60)"/>
+                        <defs><linearGradient id="timer-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818CF8"/><stop offset="1" stop-color="#C084FC"/></linearGradient></defs>
+                      </svg>
+                      <span class="timer-value" id="timer-display" aria-live="off">00:00</span>
+                    </div>
+                    <div class="timer-controls">
+                      <button type="button" class="btn btn-primary" id="timer-start" data-i18n="timer.start">Démarrer</button>
+                      <button type="button" class="btn btn-soft" id="timer-pause" data-i18n="timer.pause" disabled>Pause</button>
+                      <button type="button" class="btn btn-soft" id="timer-resume" data-i18n="timer.resume" hidden>Reprendre</button>
+                      <button type="button" class="btn btn-soft" id="timer-stop" data-i18n="timer.stop" disabled>Terminer</button>
+                    </div>
+                    <button type="button" class="link-btn" id="timer-reset" data-i18n="timer.reset">Réinitialiser le chrono</button>
+                  </div>
+                  <p class="timer-foot" id="timer-foot" data-i18n="timer.today">0 min de concentration aujourd'hui</p>
+                  <div class="timer-stats">
+                    <span><strong id="timer-today">0</strong> <span data-i18n="timer.min.today">min aujourd'hui</span></span>
+                    <span><strong id="timer-week">0</strong> <span data-i18n="timer.min.week">min cette semaine</span></span>
+                    <span><strong id="timer-total">0</strong> <span data-i18n="timer.min.total">min au total</span></span>
+                  </div>
+                  <details class="timer-history-wrap">
+                    <summary data-i18n="timer.history">Historique des sessions</summary>
+                    <ul class="timer-history" id="timer-history"></ul>
+                  </details>
+                </div>
+
+              </aside>
+            </div>
+          </section>
+
+          <!-- ============ Quiz ============ -->
+          <section id="quiz" class="module" aria-labelledby="quiz-title" hidden>
+            <span class="chip chip-mint pdf-context-chip" id="quiz-active-pdf" hidden></span>
+            <div id="quiz-intro">
+              <span class="chip chip-indigo" data-i18n="quiz.badge">Évaluation interactive</span>
+              <h2 id="quiz-title" data-i18n="quiz.title">Quiz informatique</h2>
+              <p class="module-lead" data-i18n="quiz.lead">Teste tes connaissances, reçois une correction immédiate et repère les notions à renforcer.</p>
+              <div class="module-meta">
+                <span><strong id="quiz-count">20</strong> <span data-i18n="quiz.questions">questions</span></span>
+                <span><strong id="quiz-meta-level" data-i18n="quiz.level">Débutant</strong> <span data-i18n="quiz.level.label">niveau</span></span>
+                <span><strong id="quiz-meta-subject" data-i18n="quiz.subject">Informatique</strong> <span data-i18n="quiz.subject.label">matière</span></span>
+                <span><strong data-i18n="quiz.time">Sans limite</strong> <span data-i18n="quiz.time.label">temps</span></span>
+              </div>
+
+              <div class="source-bar panel" id="quiz-source">
+                <div class="source-copy">
+                  <p class="card-kicker" data-i18n="quiz.source.kicker">Contenu adapté</p>
+                  <strong id="quiz-source-title">Banque de questions intégrée</strong>
+                  <small id="quiz-source-note">Importe un PDF dans Mes cours pour générer des questions à partir de ton cours.</small>
+                </div>
+                <label class="source-picker" for="quiz-subject">
+                  <span data-i18n="source.subject">Matière</span>
+                  <select id="quiz-subject" class="select select-sm"></select>
+                </label>
+              </div>
+
+              <div id="quiz-auth" class="panel auth-panel">
+                <p class="stats-intro" data-i18n="quiz.demos">Démonstration pédagogique : les comptes et les résultats sont enregistrés uniquement dans ce navigateur et ne sont pas sécurisés pour un usage réel.</p>
+                <div class="auth-mode-switch" role="tablist" data-i18n-aria="a11y.authMode" aria-label="Mode d'accès">
+                  <button type="button" class="auth-mode is-active" data-auth-mode="signup" role="tab" aria-selected="true" data-i18n="quiz.signup">Inscription</button>
+                  <button type="button" class="auth-mode" data-auth-mode="login" role="tab" aria-selected="false" data-i18n="quiz.login">Se connecter</button>
+                  <button type="button" class="auth-mode" data-auth-mode="admin" role="tab" aria-selected="false" data-i18n="admin.tab">Administrateur</button>
+                </div>
+                <form id="quiz-registration-form" class="participant-form" data-auth-mode="signup" novalidate>
+                  <div id="signup-name-wrapper" class="auth-field">
+                    <label for="participant-name" data-i18n="quiz.name.label">Nom</label>
+                    <input id="participant-name" type="text" maxlength="80" data-i18n-placeholder="ph.name" placeholder="Ex. : Amina Diop" autocomplete="name" required />
+                  </div>
+                  <div id="signup-statut-wrapper" class="auth-field">
+                    <label for="participant-statut" data-i18n="statut.label">Statut</label>
+                    <select id="participant-statut" class="select">
+                      <option value="" data-i18n="statut.none">Choisir mon statut</option>
+                      <option value="eleve" data-i18n="statut.eleve">Élève</option>
+                      <option value="etudiant" data-i18n="statut.etudiant">Étudiant à l'université</option>
+                      <option value="formation" data-i18n="statut.formation">En formation</option>
+                      <option value="prof" data-i18n="statut.prof">Professeur</option>
+                    </select>
+                  </div>
+                  <div id="signup-niveau-wrapper" class="auth-field is-hidden">
+                    <label for="participant-niveau" data-i18n="niveau.label">Niveau</label>
+                    <select id="participant-niveau" class="select" data-niveau-select>
+                      <option value="" data-i18n="niveau.none">Choisir mon niveau</option>
+                      <option value="college" data-i18n="niveau.college">3e (collège)</option>
+                      <option value="terminale-s" data-i18n="niveau.terminale-s">Terminale S</option>
+                      <option value="terminale-l" data-i18n="niveau.terminale-l">Terminale L</option>
+                    </select>
+                  </div>
+                  <div id="signup-filiere-wrapper" class="auth-field">
+                    <label for="participant-filiere" data-i18n="filiere.label">Filière</label>
+                    <input id="participant-filiere" type="text" maxlength="60" list="filiere-suggestions" data-i18n-placeholder="ph.filiere" placeholder="Ex. : Informatique" autocomplete="off" />
+                    <small class="admin-hint" data-i18n="filiere.hint">Obligatoire pour les profils universitaires et en formation professionnelle.</small>
+                  </div>
+                  <div class="auth-field">
+                    <label for="participant-email" id="participant-email-label" data-i18n="quiz.email.label">E-mail</label>
+                    <input id="participant-email" type="text" inputmode="email" data-i18n-placeholder="ph.email" placeholder="exemple@email.com" autocomplete="username" required />
+                  </div>
+                  <div id="signup-password-wrapper" class="auth-field">
+                    <label for="participant-password" data-i18n="quiz.password.label">Mot de passe</label>
+                    <input id="participant-password" type="password" minlength="6" maxlength="256" autocomplete="current-password" data-i18n-placeholder="ph.password" placeholder="Au moins 6 caractères" required />
+                  </div>
+                  <button id="quiz-auth-submit" class="secondary-action" type="submit" data-i18n="quiz.signup.btn">S'inscrire</button>
+                  <p class="auth-switch-line">
+                    <span id="auth-switch-text" data-i18n="quiz.already">Vous avez déjà un compte ?</span>
+                    <button id="auth-switch-button" type="button" class="link-btn" data-i18n="quiz.switch">Se connecter</button>
+                  </p>
+                </form>
+                <p id="participant-message" class="form-message" aria-live="polite"></p>
+
+                <div id="admin-auth" class="is-hidden">
+                  <p class="stats-intro" data-i18n="admin.locked">Saisis le code administrateur pour ouvrir la gestion des comptes.</p>
+                  <div class="auth-field">
+                    <label for="admin-code-quick-name" data-i18n="admin.name">Nom de l'administrateur</label>
+                    <input id="admin-code-quick-name" type="text" maxlength="60" autocomplete="username" data-i18n-placeholder="admin.name.ph" placeholder="Ex. : M. Diallo" />
+                  </div>
+                  <div class="auth-field">
+                    <label for="admin-code-quick" data-i18n="admin.code">Mot de passe administrateur</label>
+                    <input id="admin-code-quick" type="password" maxlength="60" autocomplete="off" data-i18n-placeholder="admin.code.ph" placeholder="Ton mot de passe" />
+                  </div>
+                  <button type="button" class="secondary-action" id="admin-quick-login" data-i18n="admin.enter">Entrer</button>
+                  <p class="form-message" id="admin-quick-message" aria-live="polite"></p>
                 </div>
               </div>
-            </article>
 
-            <div class="flashcard-navigation">
-              <button id="previous-card" class="secondary-action" type="button">
-                ← Carte précédente
-              </button>
-              <button id="next-card" class="primary-action" type="button">
-                Carte suivante →
-              </button>
-            </div>
-            <div class="learning-score" aria-live="polite">
-              <span>✅ <strong id="understood-count">0</strong> comprises</span>
-              <span>🔄 <strong id="review-count">0</strong> à revoir</span>
-            </div>
-          </div>
-        </section>
+              <button type="button" class="primary-action" id="start-quiz" data-i18n="quiz.start">Commencer le quiz</button>
 
-        <!-- Module 4 : statistiques individuelles des participants. -->
-        <section id="stats" class="module" aria-labelledby="stats-title">
-          <h2 id="stats-title">Statistiques des participants</h2>
-          <p id="stats-message" class="stats-intro">
-            Connectez-vous pour consulter les résultats et la progression des participants.
-          </p>
-          <div
-            id="my-statistics"
-            class="participant-stat-card"
-            aria-live="polite"
-          ></div>
-          <div class="stats-section">
-            <h3>Résultats de chaque participant</h3>
-            <div class="history-table-wrapper">
-              <table class="history-table participant-results-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Participant</th>
-                    <th scope="col">N° inscrit</th>
-                    <th scope="col">Quiz</th>
-                    <th scope="col">Score</th>
-                    <th scope="col">Pourcentage</th>
-                    <th scope="col">Date</th>
-                  </tr>
-                </thead>
-                <tbody id="participant-statistics-list"></tbody>
-              </table>
+              <div class="exam-launcher panel" id="exam-launcher">
+                <div class="panel-head">
+                  <div>
+                    <p class="card-kicker" data-i18n="exam.kicker">Simulation d'examen</p>
+                    <span class="panel-title" data-i18n="exam.title">Examen blanc chronométré</span>
+                  </div>
+                  <span class="chip chip-violet" id="exam-pool-count">0 question</span>
+                </div>
+                <p class="stats-intro" data-i18n="exam.lead">Choisis tes matières ou tes PDF, puis compose dans les conditions du concours. La correction et le classement n'apparaissent qu'à la fin.</p>
+                <div class="exam-setup-grid">
+                  <fieldset class="exam-fieldset">
+                    <legend data-i18n="source.subject">Matière</legend>
+                    <div id="exam-subjects" class="exam-checks"></div>
+                  </fieldset>
+                  <fieldset class="exam-fieldset">
+                    <legend data-i18n="exam.pdf.legend">PDF de cours</legend>
+                    <div id="exam-pdfs" class="exam-checks"></div>
+                  </fieldset>
+                  <div class="field exam-duration-field">
+                    <label for="exam-duration" data-i18n="exam.duration">Durée</label>
+                    <select id="exam-duration" class="select">
+                      <option value="15" data-i18n="exam.duration.15">15 minutes</option>
+                      <option value="20" selected data-i18n="exam.duration.20">20 minutes</option>
+                      <option value="30" data-i18n="exam.duration.30">30 minutes</option>
+                    </select>
+                    <label class="sr-only" for="exam-duration-custom">Durée libre de concentration en minutes</label>
+                    <input id="exam-duration-custom" class="exam-duration-custom" type="number" min="1" max="240" step="1" inputmode="numeric" placeholder="Durée libre (min)" />
+                    <small class="exam-duration-hint">Ou saisis ta propre durée : elle remplace le choix rapide.</small>
+                  </div>
+                </div>
+                <div class="exam-launch-row">
+                  <button type="button" class="secondary-action" id="start-exam" data-i18n="exam.start">Lancer l'examen</button>
+                  <small data-i18n="exam.hint">Chronomètre lancé au démarrage, correction à la fin.</small>
+                </div>
+                <p class="form-message" id="exam-message" aria-live="polite"></p>
+              </div>
             </div>
-          </div>
-        </section>
+            <div id="quiz-content" class="quiz-study is-hidden" aria-live="polite"></div>
+            <div id="quiz-result" class="quiz-result is-hidden" aria-live="polite"></div>
+            <div id="exam-run" class="exam-study is-hidden" aria-live="polite"></div>
+            <div id="exam-result" class="exam-result is-hidden" aria-live="polite"></div>
+          </section>
 
-        <!-- Module 5 : consultation des participants inscrits et de leur progression. -->
-        <section
-          id="participants"
-          class="module"
-          aria-labelledby="participants-title"
-        >
-          <h2 id="participants-title">Participants</h2>
-          <p class="stats-intro">
-            Consultez la liste numérotée, leur progression et leurs résultats.
-          </p>
-          <div class="participant-management">
-            <div class="participant-list-panel">
-              <h3>Liste des participants</h3>
-              <div class="history-table-wrapper">
-                <table class="history-table participants-table">
+          <!-- ============ Conversion & calcul ============ -->
+          <section id="convert" class="module" aria-labelledby="convert-title" hidden>
+            <span class="chip chip-sky" id="convert-kicker" data-i18n="convert.kicker">Base numérique</span>
+            <h2 id="convert-title" data-i18n="convert.title">Conversion &amp; calcul</h2>
+            <p class="module-lead" id="convert-lead" data-i18n="convert.lead">Passe d'une base à l'autre et calcule directement en binaire, octal, décimal ou hexadécimal.</p>
+            <span class="chip chip-mint pdf-context-chip" id="convert-active-pdf" hidden></span>
+
+            <div class="profile-note panel" id="convert-profile">
+              <span class="chip chip-indigo" id="convert-profile-badge">Profil</span>
+              <p id="convert-profile-text"></p>
+            </div>
+
+            <div class="convert-tools">
+            <div id="base-tools">
+            <div class="converter-cards">
+              <form class="converter-card panel" id="converter-form">
+                <div class="card-heading">
+                  <span class="card-icon is-indigo" aria-hidden="true">⇄</span>
+                  <div>
+                    <p class="card-kicker" data-i18n="convert.kicker">Base numérique</p>
+                    <h3 data-i18n="convert.subtitle">Conversion de nombres</h3>
+                  </div>
+                </div>
+                <div class="field-grid conversion-fields">
+                  <div class="field">
+                    <label for="conversion-number" data-i18n="convert.number.label">Nombre</label>
+                    <input id="conversion-number" type="text" inputmode="text" data-i18n-placeholder="ph.number" placeholder="Ex. : 1010" autocomplete="off" />
+                  </div>
+                  <div class="field">
+                    <label for="conversion-base" data-i18n="convert.base.label">Base d'origine</label>
+                    <select id="conversion-base" class="select">
+                      <option value="2" data-i18n="convert.base.2">Binaire (base 2)</option>
+                      <option value="8" data-i18n="convert.base.8">Octale (base 8)</option>
+                      <option value="10" selected data-i18n="convert.base.10">Décimale (base 10)</option>
+                      <option value="16" data-i18n="convert.base.16">Hexadécimale (base 16)</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="primary-action" id="convert-btn" data-i18n="convert.btn">Convertir</button>
+                <p class="form-message" id="conversion-result" aria-live="polite"></p>
+                <div class="table-wrapper">
+                  <table class="number-table">
+                    <thead><tr><th scope="col" data-i18n="convert.base.header">Base</th><th scope="col" data-i18n="convert.value.header">Valeur</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row" data-i18n="convert.base.2">Binaire (2)</th><td id="conversion-binary">-</td></tr>
+                      <tr><th scope="row" data-i18n="convert.base.8">Octale (8)</th><td id="conversion-octal">-</td></tr>
+                      <tr><th scope="row" data-i18n="convert.base.10">Décimale (10)</th><td id="conversion-decimal">-</td></tr>
+                      <tr><th scope="row" data-i18n="convert.base.16">Hexadécimale (16)</th><td id="conversion-hexadecimal">-</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </form>
+
+              <form class="converter-card panel" id="calculation-form">
+                <div class="card-heading">
+                  <span class="card-icon is-mint" aria-hidden="true">±</span>
+                  <div>
+                    <p class="card-kicker" data-i18n="calc.kicker">Arithmétique</p>
+                    <h3 data-i18n="calc.subtitle">Calcul entre nombres</h3>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="calculation-base" data-i18n="calc.base.label">Base de calcul</label>
+                    <select id="calculation-base" class="select">
+                      <option value="2" data-i18n="convert.base.2">Binaire (base 2)</option>
+                      <option value="8" data-i18n="convert.base.8">Octale (base 8)</option>
+                      <option value="10" selected data-i18n="convert.base.10">Décimale (base 10)</option>
+                      <option value="16" data-i18n="convert.base.16">Hexadécimale (base 16)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="calculation-operation" data-i18n="calc.op.label">Opération</label>
+                    <select id="calculation-operation" class="select" data-i18n-aria="a11y.operation" aria-label="Opération">
+                      <option value="+" data-i18n="calc.op.add">+ Addition</option>
+                      <option value="-" data-i18n="calc.op.sub">− Soustraction</option>
+                      <option value="*" data-i18n="calc.op.mul">× Multiplication</option>
+                      <option value="/" data-i18n="calc.op.div">÷ Division</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="calculation-inputs">
+                  <div class="field">
+                    <label for="first-number" data-i18n="calc.first.label">Premier nombre</label>
+                    <input id="first-number" type="text" inputmode="text" data-i18n-placeholder="ph.number" placeholder="Ex. : 1010" autocomplete="off" />
+                  </div>
+                  <span class="operation-preview" id="operation-preview" aria-hidden="true">+</span>
+                  <div class="field">
+                    <label for="second-number" data-i18n="calc.second.label">Deuxième nombre</label>
+                    <input id="second-number" type="text" inputmode="text" data-i18n-placeholder="ph.number2" placeholder="Ex. : 11" autocomplete="off" />
+                  </div>
+                </div>
+                <button type="submit" class="primary-action" id="calculate-btn" data-i18n="calc.btn">Calculer</button>
+                <div class="calculation-output">
+                  <p class="form-message" aria-live="polite"></p>
+                  <p class="equation" id="calculation-equation" data-i18n="calc.result.placeholder">Le résultat apparaîtra ici.</p>
+                  <p class="decimal-explanation" id="calculation-explanation"></p>
+                </div>
+              </form>
+            </div>
+            </div>
+
+            <div id="formula-tools" hidden>
+              <div class="panel formula-panel">
+                <div class="panel-head">
+                  <div>
+                    <p class="card-kicker" data-i18n="formula.kicker">Calcul contextualisé</p>
+                    <span class="panel-title" data-i18n="formula.title">Formules de ta matière</span>
+                  </div>
+                  <span class="chip chip-sky" id="formula-profile-chip">Profil</span>
+                </div>
+                <p class="stats-intro" data-i18n="formula.lead">La calculatrice s’adapte à la matière de ton cours actif et à ton statut.</p>
+                <div class="formula-controls">
+                  <div class="field">
+                    <label for="formula-subject" data-i18n="source.subject">Matière</label>
+                    <select id="formula-subject" class="select"></select>
+                  </div>
+                  <div class="field">
+                    <label for="formula-select" data-i18n="formula.select">Formule</label>
+                    <select id="formula-select" class="select"></select>
+                  </div>
+                </div>
+                <div class="formula-fields field-grid" id="formula-fields"></div>
+                <div class="formula-result" aria-live="polite">
+                  <p class="formula-mode" id="formula-mode"></p>
+                  <p class="formula-expression" id="formula-expression"></p>
+                  <p class="formula-value" id="formula-value">—</p>
+                  <p class="formula-steps" id="formula-steps"></p>
+                  <p class="formula-note" id="formula-note"></p>
+                </div>
+                <p class="formula-source" id="formula-source"></p>
+              </div>
+            </div>
+            </div>
+          </section>
+
+          <!-- ============ Flashcards ============ -->
+          <section id="flashcards" class="module" aria-labelledby="flashcards-title" hidden>
+            <span class="chip chip-mint pdf-context-chip" id="flashcards-active-pdf" hidden></span>
+            <div id="flashcards-intro">
+              <span class="chip chip-mint" data-i18n="flash.badge">Mode apprentissage</span>
+              <h2 id="flashcards-title" data-i18n="flash.title">Mode Flashcards</h2>
+              <p class="module-lead" data-i18n="flash.lead">Lis la question, réfléchis, puis révèle la réponse et son explication. Marque ce que tu as compris pour suivre ta progression.</p>
+              <div class="flashcards-start-options">
+                <label for="flashcard-subject" data-i18n="source.subject">Matière</label>
+                <select id="flashcard-subject" class="select"></select>
+                <label for="flashcard-category" id="flashcard-category-field" data-i18n="flash.cat.label">Catégorie</label>
+                <select id="flashcard-category" class="select">
+                  <option value="all" data-i18n="flash.cat.all">Toutes les catégories</option>
+                  <option value="algorithmique" data-i18n="flash.cat.algo">Algorithmique</option>
+                  <option value="bases" data-i18n="flash.cat.bases">Bases numériques</option>
+                  <option value="programmation" data-i18n="flash.cat.prog">Programmation</option>
+                  <option value="web" data-i18n="flash.cat.web">Informatique et web</option>
+                  <option value="structures" data-i18n="flash.cat.structures">Structures de données</option>
+                  <option value="pdf" data-i18n="flash.cat.pdf">Mes cours (PDF)</option>
+                </select>
+                <label for="flashcard-source" id="flashcard-source-field" data-i18n="flash.source.label">Fichier source</label>
+                <select id="flashcard-source" class="select"></select>
+              </div>
+              <p class="flashcard-sources" id="flashcard-sources" aria-live="polite"></p>
+              <div class="flash-mode-row">
+                <span class="onboard-label" data-i18n="flash.mode.label">Mode</span>
+                <div class="segmented" id="flash-mode-group" role="group" data-i18n-aria="a11y.flashMode" aria-label="Mode des flashcards">
+                  <button type="button" data-flash-mode="classic" class="is-active" data-i18n="flash.mode.classic">Lecture</button>
+                  <button type="button" data-flash-mode="write" data-i18n="flash.mode.write">Réponse écrite</button>
+                </div>
+              </div>
+              <div class="srs-summary panel" id="srs-summary">
+                <div>
+                  <p class="card-kicker" data-i18n="srs.kicker">Révisions programmées</p>
+                  <strong id="srs-due-count">0</strong>
+                  <span id="srs-due-label" data-i18n="srs.due">notions à revoir aujourd'hui</span>
+                </div>
+                <button type="button" class="btn btn-soft" id="srs-review" data-i18n="srs.review">Réviser ces notions</button>
+              </div>
+              <button type="button" class="primary-action" id="start-flashcards" data-i18n="flash.start">Commencer les flashcards</button>
+              <p class="empty-state" id="flashcards-empty" hidden>Importe un PDF dans Mes cours pour créer des flashcards à partir de ton cours.</p>
+            </div>
+
+            <div id="flashcards-study" class="is-hidden">
+              <div class="flashcards-toolbar">
+                <div>
+                  <span class="card-kicker" data-i18n="flash.in.progress">Parcours en cours</span>
+                  <strong id="flashcard-category-label">Toutes les catégories</strong>
+                  <small class="flashcard-sources" id="flashcard-study-sources"></small>
+                </div>
+                <button type="button" class="secondary-action" id="reset-flashcards" data-i18n="flash.reset">Recommencer</button>
+              </div>
+              <div class="flashcard-progress-heading">
+                <span id="flashcard-progress-label">1 / 19</span>
+                <span id="flashcard-progress-percent">0 %</span>
+              </div>
+              <div class="flashcard-progress-track" role="progressbar" data-i18n-aria="a11y.flashProgress" aria-label="Progression des flashcards" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="flashcard-progress-track">
+                <div id="flashcard-progress-bar" class="flashcard-progress-bar"></div>
+              </div>
+
+              <article id="flashcard-card" class="learning-card">
+                <div class="learning-card-topline">
+                  <span id="flashcard-number">FLASHCARD 01</span>
+                  <span id="flashcard-category-badge" class="category-pill">Algorithmique</span>
+                </div>
+                <div id="flashcard-question-view">
+                  <p class="content-label" data-i18n="flash.question">Question</p>
+                  <h3 id="flashcard-question"></h3>
+                  <p class="thinking-prompt" data-i18n="flash.think">Réfléchis quelques secondes avant de révéler la réponse.</p>
+                  <div class="flashcard-write is-hidden" id="flashcard-write">
+                    <label for="flashcard-input" data-i18n="flash.write.label">Ta réponse</label>
+                    <div class="flashcard-input-row">
+                      <input id="flashcard-input" type="text" maxlength="240" autocomplete="off" spellcheck="false" data-i18n-placeholder="flash.write.ph" placeholder="Écris la réponse exacte…" />
+                      <button type="button" class="secondary-action" id="check-flashcard" data-i18n="flash.write.check">Vérifier</button>
+                    </div>
+                    <p class="form-message" id="flashcard-input-message" aria-live="polite"></p>
+                  </div>
+                  <button type="button" class="primary-action" id="reveal-answer" data-i18n="flash.reveal">Voir la réponse</button>
+                </div>
+                <div id="flashcard-answer-view" class="is-hidden">
+                  <p class="flashcard-check-feedback" id="flashcard-check-feedback" aria-live="polite"></p>
+                  <div class="learning-section answer-section">
+                    <p class="content-label" data-i18n="flash.answer">Réponse</p>
+                    <p id="flashcard-answer"></p>
+                  </div>
+                  <div class="learning-section">
+                    <p class="content-label" data-i18n="flash.explain">Explication simple</p>
+                    <p id="flashcard-explanation"></p>
+                  </div>
+                  <div class="learning-section example-section">
+                    <p class="content-label" data-i18n="flash.example">Exemple</p>
+                    <p id="flashcard-example"></p>
+                  </div>
+                  <div class="takeaway-section">
+                    <p class="content-label" data-i18n="flash.takeaway">À retenir</p>
+                    <p id="flashcard-takeaway"></p>
+                  </div>
+                  <div class="self-check">
+                    <p data-i18n="srs.confidence.q">Comment as-tu trouvé cette notion ?</p>
+                    <div class="confidence-actions">
+                      <button type="button" class="confidence-btn is-easy" data-confidence="easy" data-i18n="srs.easy">Facile</button>
+                      <button type="button" class="confidence-btn is-medium" data-confidence="medium" data-i18n="srs.medium">Moyen</button>
+                      <button type="button" class="confidence-btn is-hard" data-confidence="hard" data-i18n="srs.hard">Difficile</button>
+                    </div>
+                    <small class="srs-next" id="srs-next-review"></small>
+                  </div>
+                </div>
+              </article>
+
+              <div class="flashcard-navigation">
+                <button type="button" class="secondary-action" id="previous-card" data-i18n="flash.prev">← Carte précédente</button>
+                <button type="button" class="primary-action" id="next-card" data-i18n="flash.next">Carte suivante →</button>
+              </div>
+              <div class="learning-score" aria-live="polite">
+                <span>✅ <strong id="understood-count">0</strong> <span data-i18n="flash.comprises">comprises</span></span>
+                <span>🔄 <strong id="review-count">0</strong> <span data-i18n="flash.reviewed">à revoir</span></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ Mes cours ============ -->
+          <section id="notes" class="module" aria-labelledby="notes-title" hidden>
+            <span class="chip chip-violet">Bibliothèque</span>
+            <h2 id="notes-title">Mes cours</h2>
+            <p class="module-lead">Importe tes cours (PDF ou tout autre fichier), range-les par matière et sélectionne les parties à réviser. Chaque document reste privé sur cet appareil.</p>
+
+            <div class="panel pdf-panel">
+              <div class="panel-head">
+                <span class="panel-title">PDF de cours</span>
+                <span class="pdf-filiere-chip" id="pdf-filiere-chip" hidden></span>
+              </div>
+              <p class="pdf-lead">Renomme un cours, change sa matière, remplace son fichier ou supprime-le. Seuls tes propres cours peuvent être modifiés.</p>
+              <p class="pdf-subject-hint">ByteQuest analyse le texte, découpe le cours en parties et génère des flashcards et des questions à partir de ses notions.</p>
+
+              <div class="pdf-study-scope">
+                <button type="button" class="btn btn-soft" id="pdf-study-all" aria-pressed="false" hidden>Étudier tous mes cours</button>
+                <p class="pdf-scope-note" id="pdf-scope-note" hidden></p>
+              </div>
+
+              <div class="pdf-drop" id="pdf-drop">
+                <span class="pdf-drop-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 16 V4 M8 8 L12 4 L16 8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15 V19 H20 V15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div class="pdf-drop-text">
+                  <strong>Dépose tes fichiers ici</strong>
+                  <small>PDF, Word, images… tous les formats · 15 Mo maximum</small>
+                </div>
+                <button type="button" class="btn btn-primary" id="pdf-choose">Choisir un fichier</button>
+                <input type="file" id="pdf-input" multiple hidden />
+              </div>
+
+              <p class="form-message" id="pdf-message" aria-live="polite"></p>
+              <div class="pdf-list" id="pdf-list"></div>
+              <p class="empty-state" id="pdf-empty">Aucun cours importé pour le moment.</p>
+            </div>
+
+            <div class="panel flags-panel">
+              <div class="panel-head">
+                <span class="panel-title">Flags de révision</span>
+                <span class="chip chip-mint" id="flags-count">0 partie</span>
+              </div>
+              <p class="stats-intro">Coche une ou plusieurs parties de tes cours : le quiz et les révisions se concentrent ensuite sur ces passages.</p>
+              <div class="flags-list" id="flags-list"></div>
+              <p class="empty-state" id="flags-empty">Importe un cours PDF pour sélectionner les parties à réviser.</p>
+              <div class="flags-actions">
+                <button type="button" class="btn btn-soft" id="flags-clear" hidden>Effacer les flags</button>
+                <button type="button" class="btn btn-primary" id="flags-quiz" hidden>Quiz sur mes flags</button>
+              </div>
+            </div>
+
+            <details class="panel notes-panel">
+              <summary>Notes de révision</summary>
+              <form class="note-form" id="note-form">
+                <div class="field">
+                  <label for="note-title" data-i18n="notes.field.title">Titre de la fiche</label>
+                  <input id="note-title" type="text" maxlength="120" data-i18n-placeholder="ph.noteTitle" placeholder="Ex. : Les bases numériques" required />
+                </div>
+                <div class="field">
+                  <label for="note-body" data-i18n="notes.field.body">Contenu</label>
+                  <textarea id="note-body" rows="5" maxlength="4000" data-i18n-placeholder="ph.noteBody" placeholder="Écris ta synthèse ici…" required></textarea>
+                </div>
+                <div class="note-form-actions">
+                  <button type="submit" class="primary-action" data-i18n="notes.save">Enregistrer la fiche</button>
+                  <button type="button" class="secondary-action" id="note-cancel" data-i18n="notes.cancel" hidden>Annuler</button>
+                </div>
+                <p class="form-message" id="note-message" aria-live="polite"></p>
+              </form>
+              <div id="notes-list" class="notes-list"></div>
+              <p class="empty-state" id="notes-empty" data-i18n="notes.empty">Aucune fiche pour le moment.</p>
+            </details>
+          </section>
+
+          <!-- ============ TD & correction ============ -->
+          <section id="td" class="module" aria-labelledby="td-title" hidden>
+            <span class="chip chip-sky">Travaux dirigés</span>
+            <h2 id="td-title">TD</h2>
+            <p class="module-lead">Importe tes TD et TP (PDF, document, image…). Ils sont rangés par matière ; les PDF sont corrigés à partir des cours ajoutés dans « Mes cours ».</p>
+
+            <div class="panel td-panel">
+              <div class="panel-head">
+                <span class="panel-title">Mes TD</span>
+                <span class="chip chip-indigo" id="td-count">0</span>
+              </div>
+              <div class="pdf-drop" id="td-drop">
+                <span class="pdf-drop-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none"><path d="M12 16 V4 M8 8 L12 4 L16 8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15 V19 H20 V15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <div class="pdf-drop-text">
+                  <strong>Dépose ton TD ou ton TP ici</strong>
+                  <small>Tous les formats · 15 Mo maximum</small>
+                </div>
+                <button type="button" class="btn btn-primary" id="td-choose">Choisir un fichier</button>
+                <input type="file" id="td-input" multiple hidden />
+              </div>
+              <p class="form-message" id="td-message" aria-live="polite"></p>
+              <div class="td-groups" id="td-list"></div>
+              <p class="empty-state" id="td-empty">Aucun TD importé pour le moment.</p>
+            </div>
+
+            <div class="panel correction-panel">
+              <div class="panel-head">
+                <span class="panel-title">Correction</span>
+                <span class="chip chip-amber">Basée sur tes cours</span>
+              </div>
+              <p class="stats-intro">Choisis un TD : ByteQuest rapproche chaque question des parties de ton cours PDF et affiche la source à consulter. Clique sur une source pour ouvrir directement le passage concerné.</p>
+              <div class="correction-form">
+                <div class="field">
+                  <label for="correction-td">TD à corriger</label>
+                  <select id="correction-td" class="select"></select>
+                </div>
+                <div class="field">
+                  <label for="correction-course">Cours de référence</label>
+                  <select id="correction-course" class="select"></select>
+                </div>
+                <button type="button" class="btn btn-primary" id="correction-run">Corriger ce TD</button>
+              </div>
+              <p class="form-message" id="correction-message" aria-live="polite"></p>
+              <div class="correction-result" id="correction-result"></div>
+            </div>
+          </section>
+
+          <!-- ============ Espace Professeur / Mes classes ============ -->
+          <section id="classes" class="module" aria-labelledby="classes-title" hidden>
+            <span class="chip chip-violet" id="classes-badge">Espace professeur</span>
+            <h2 id="classes-title">Espace Professeur</h2>
+            <p class="module-lead" id="classes-lead">Crée tes classes, dépose cours et TD, programme devoirs et examens, publie des annonces et modère le forum. Les étudiants inscrits consultent la classe en lecture seule.</p>
+
+            <div class="panel class-guest" id="classes-guest" hidden>
+              <strong>Connecte-toi pour ouvrir tes classes.</strong>
+              <p>Un professeur crée et gère ses classes ; un étudiant rejoint une classe avec le code fourni par son enseignant.</p>
+            </div>
+
+            <div id="classes-app">
+              <div class="panel class-toolbar">
+                <div class="class-toolbar-row">
+                  <label class="select-label" for="class-select">Classe</label>
+                  <select id="class-select" class="select"></select>
+                  <span class="chip chip-indigo" id="class-count">0 classe</span>
+                </div>
+                <div class="class-toolbar-actions">
+                  <button type="button" class="btn btn-primary" id="class-create-toggle" hidden>Nouvelle classe</button>
+                  <form class="class-inline-form" id="class-join-form" hidden novalidate>
+                    <label class="sr-only" for="class-join-code">Code de classe</label>
+                    <input id="class-join-code" type="text" maxlength="8" placeholder="Code de classe" autocomplete="off" />
+                    <button type="submit" class="btn btn-soft">Rejoindre</button>
+                  </form>
+                </div>
+                <form class="class-create-form" id="class-create-form" hidden novalidate>
+                  <div class="field">
+                    <label for="class-name">Nom de la classe</label>
+                    <input id="class-name" type="text" maxlength="80" placeholder="Ex. : Informatique L3" required />
+                  </div>
+                  <div class="field">
+                    <label for="class-filiere">Filière / matière</label>
+                    <input id="class-filiere" type="text" maxlength="60" list="filiere-suggestions" placeholder="Ex. : Informatique" />
+                  </div>
+                  <div class="field class-create-desc">
+                    <label for="class-description">Description (facultatif)</label>
+                    <input id="class-description" type="text" maxlength="160" placeholder="Ex. : Algorithmique et bases de données" />
+                  </div>
+                  <button type="submit" class="btn btn-primary">Créer la classe</button>
+                </form>
+              </div>
+              <p class="form-message" id="classes-message" aria-live="polite"></p>
+              <div id="class-detail"></div>
+            </div>
+
+            <input type="file" id="class-submit-input" hidden />
+          </section>
+
+          <!-- ============ Statistiques ============ -->
+          <section id="stats" class="module" aria-labelledby="stats-title" hidden>
+            <span class="chip chip-indigo" data-i18n="stats.badge">Suivi</span>
+            <h2 id="stats-title" data-i18n="stats.title">Statistiques</h2>
+            <p class="stats-intro" id="stats-message" data-i18n="stats.message">Connecte-toi pour consulter tes résultats et ta progression.</p>
+
+            <div id="my-statistics" class="participant-stat-card" aria-live="polite"></div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title" data-i18n="stats.subjects.title">Progression par matière</span>
+                <span class="chip" data-i18n="stats.subjects.badge">Données locales</span>
+              </div>
+              <p class="stats-intro" data-i18n="stats.subjects.lead">Compare tes résultats aux questions et tes cartes comprises, matière par matière.</p>
+              <div class="table-wrapper" id="subject-stats-table" hidden>
+                <table class="history-table">
                   <thead>
                     <tr>
-                      <th scope="col">N°</th>
-                      <th scope="col">Nom</th>
-                      <th scope="col">Progression</th>
-                      <th scope="col">Quiz</th>
-                      <th scope="col">Score moyen</th>
-                      <th scope="col">Dernier score</th>
+                      <th scope="col" data-i18n="stats.subjects.subject">Matière</th>
+                      <th scope="col" data-i18n="stats.subjects.attempts">Questions</th>
+                      <th scope="col" data-i18n="stats.subjects.accuracy">Réussite</th>
+                      <th scope="col" data-i18n="stats.subjects.cards">Cartes comprises</th>
                     </tr>
                   </thead>
-                  <tbody id="participants-list"></tbody>
+                  <tbody id="subject-stats-list"></tbody>
+                </table>
+              </div>
+              <p class="empty-state" id="subject-stats-empty" data-i18n="stats.subjects.empty" hidden>Termine un quiz ou révise des cartes pour voir ta progression par matière.</p>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title" data-i18n="stats.weak.title">Notions à renforcer</span>
+                <span class="chip chip-amber" data-i18n="stats.weak.badge">Top 8</span>
+              </div>
+              <p class="stats-intro" data-i18n="stats.weak.lead">Les questions les plus souvent échouées lors de tes quiz terminés.</p>
+              <div class="table-wrapper" id="weak-topics-table" hidden>
+                <table class="history-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="stats.weak.notion">Notion</th>
+                      <th scope="col" data-i18n="stats.subjects.subject">Matière</th>
+                      <th scope="col" data-i18n="stats.weak.errors">Erreurs</th>
+                      <th scope="col" data-i18n="stats.subjects.accuracy">Réussite</th>
+                    </tr>
+                  </thead>
+                  <tbody id="weak-topics-list"></tbody>
+                </table>
+              </div>
+              <p class="empty-state" id="weak-topics-empty" data-i18n="stats.weak.empty" hidden>Aucune erreur enregistrée pour le moment.</p>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title">Statistiques par filière</span>
+                <span class="chip chip-indigo">Chaque filière a sa table</span>
+              </div>
+              <p class="stats-intro">Résultats regroupés par filière et par niveau, sans mélange entre les promotions.</p>
+              <div class="filieres-stats" id="filieres-stats"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head"><span class="panel-title" data-i18n="stats.each">Résultats de chaque participant</span></div>
+              <div class="table-wrapper">
+                <table class="history-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="stats.participant">Participant</th>
+                      <th scope="col" data-i18n="stats.num">N°</th>
+                      <th scope="col" data-i18n="stats.quiz">Quiz</th>
+                      <th scope="col" data-i18n="stats.score">Score</th>
+                      <th scope="col" data-i18n="stats.pct">Pourcentage</th>
+                      <th scope="col" data-i18n="stats.date">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="participant-statistics-list"></tbody>
                 </table>
               </div>
             </div>
-          </div>
-        </section>
+
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title" data-i18n="stats.rank">Classement</span>
+                <select id="ranking-quiz" class="select select-sm" data-i18n-aria="a11y.filterQuiz" aria-label="Filtrer par quiz"></select>
+              </div>
+              <div class="table-wrapper">
+                <table class="history-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">#</th>
+                      <th scope="col" data-i18n="stats.participant">Participant</th>
+                      <th scope="col" data-i18n="stats.score">Score</th>
+                      <th scope="col" data-i18n="stats.pct">Pourcentage</th>
+                      <th scope="col" data-i18n="stats.quiz">Quiz</th>
+                      <th scope="col" data-i18n="stats.duration">Durée</th>
+                    </tr>
+                  </thead>
+                  <tbody id="player-leaderboard"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ============ Participants ============ -->
+          <section id="participants" class="module" aria-labelledby="participants-title" hidden>
+            <span class="chip chip-mint" data-i18n="participants.badge">Classe</span>
+            <h2 id="participants-title" data-i18n="participants.title">Participants</h2>
+            <p class="stats-intro" data-i18n="participants.lead">Consulte la liste numérotée, la progression et les résultats.</p>
+            <div class="filieres-stats" id="participants-filieres"></div>
+          </section>
+
+          <!-- ============ Administration ============ -->
+          <section id="admin" class="module" aria-labelledby="admin-title" hidden>
+            <span class="chip chip-violet" data-i18n="admin.badge">Protégé par code</span>
+            <h2 id="admin-title" data-i18n="admin.title">Espace administrateur</h2>
+            <p class="stats-intro" data-i18n="admin.lead">Gère les comptes, les rôles et les accès administrateurs. Les données restent sur cet appareil.</p>
+
+            <div class="panel admin-lock" id="admin-lock">
+              <div class="panel-head">
+                <span class="panel-title" data-i18n="admin.lock.title">Accès réservé</span>
+                <span class="chip" data-i18n="admin.lock.badge">Mot de passe requis</span>
+              </div>
+              <p class="admin-note" data-i18n="admin.locked">Saisis ton nom (ou identifiant) et ton mot de passe administrateur.</p>
+              <div class="admin-lock-row">
+                <div class="auth-field">
+                  <label for="admin-code-name" data-i18n="admin.login.identifier">Nom ou identifiant</label>
+                  <input id="admin-code-name" type="text" maxlength="60" autocomplete="username" placeholder="Ex. : M. Diallo" />
+                </div>
+                <div class="auth-field">
+                  <label for="admin-code" data-i18n="admin.code">Mot de passe administrateur</label>
+                  <input id="admin-code" type="password" maxlength="60" autocomplete="current-password" data-i18n-placeholder="admin.code.ph" placeholder="Ton mot de passe" />
+                </div>
+                <button type="button" class="btn btn-primary" id="admin-login" data-i18n="admin.enter">Entrer</button>
+              </div>
+              <p class="form-message" id="admin-message" aria-live="polite"></p>
+            </div>
+
+            <div id="admin-panel" hidden>
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title" data-i18n="admin.key.title">Mon accès</span>
+                  <span class="chip chip-indigo" id="admin-who"></span>
+                </div>
+                <p class="admin-note">
+                  <span data-i18n="admin.key.hint">Ton profil administrateur est enregistré dans ce navigateur.</span>
+                  <span data-i18n="admin.key.identifier">Identifiant :</span>
+                  <strong id="admin-self-login">—</strong>
+                </p>
+                <div class="admin-key-row">
+                  <div class="auth-field">
+                    <label for="admin-code-new" data-i18n="admin.key.new">Nouveau mot de passe</label>
+                    <input id="admin-code-new" type="password" maxlength="60" autocomplete="new-password" placeholder="6 caractères minimum" />
+                  </div>
+                  <div class="auth-field">
+                    <label for="admin-code-confirm" data-i18n="admin.key.confirm">Confirmer le mot de passe</label>
+                    <input id="admin-code-confirm" type="password" maxlength="60" autocomplete="new-password" />
+                  </div>
+                  <button type="button" class="btn btn-soft" id="admin-code-save" data-i18n="admin.key.save">Enregistrer</button>
+                  <button type="button" class="btn btn-soft" id="admin-logout" data-i18n="admin.logout">Quitter l'espace admin</button>
+                </div>
+                <p class="form-message" id="admin-key-message" aria-live="polite"></p>
+                <p class="admin-note admin-timeout-note" id="admin-timeout-note"></p>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title" data-i18n="admin.people.title">Administrateurs</span>
+                  <span class="chip chip-mint" id="admin-people-count">0</span>
+                </div>
+                <p class="admin-note" data-i18n="admin.people.lead">Chaque administrateur a son propre identifiant et son mot de passe. Ajoute un collègue, renomme-le ou retire son accès.</p>
+                <div class="table-wrapper">
+                  <table class="history-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" data-i18n="admin.people.name">Administrateur</th>
+                        <th scope="col" data-i18n="admin.people.login">Identifiant</th>
+                        <th scope="col" data-i18n="admin.people.last">Dernière connexion</th>
+                        <th scope="col" data-i18n="admin.actions">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-people"></tbody>
+                  </table>
+                </div>
+                <form class="admin-form" id="admin-person-form" novalidate>
+                  <input type="hidden" id="admin-person-id" value="" />
+                  <div class="auth-field">
+                    <label for="admin-person-name" data-i18n="admin.people.nameInput">Nom de l'administrateur</label>
+                    <input id="admin-person-name" type="text" maxlength="60" autocomplete="off" />
+                  </div>
+                  <div class="auth-field">
+                    <label for="admin-person-login" data-i18n="admin.people.login">Identifiant / e-mail</label>
+                    <input id="admin-person-login" type="text" maxlength="60" autocomplete="off" />
+                  </div>
+                  <div class="auth-field">
+                    <label for="admin-person-code" data-i18n="admin.people.password">Mot de passe</label>
+                    <input id="admin-person-code" type="password" maxlength="60" autocomplete="new-password" />
+                    <small class="admin-hint" data-i18n="admin.people.passwordHint">6 caractères minimum. Laisse vide pour conserver le mot de passe actuel.</small>
+                  </div>
+                  <div class="admin-form-actions">
+                    <button type="submit" class="btn btn-primary" id="admin-person-save" data-i18n="admin.people.add">Ajouter un administrateur</button>
+                    <button type="button" class="btn btn-soft" id="admin-person-cancel" data-i18n="admin.cancel" hidden>Annuler</button>
+                  </div>
+                  <p class="form-message" id="admin-person-message" aria-live="polite"></p>
+                </form>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title" data-i18n="admin.accounts">Comptes</span>
+                  <span class="chip chip-mint" id="admin-count">0</span>
+                </div>
+                <p class="admin-note" data-i18n="admin.accounts.lead">Ajoute, modifie ou supprime n'importe quel compte. Chaque action est enregistrée dans le journal.</p>
+                <form class="admin-form" id="admin-account-form" novalidate>
+                  <input type="hidden" id="admin-acc-id" value="" />
+                  <div class="auth-field">
+                    <label for="admin-acc-name" data-i18n="participants.name">Nom</label>
+                    <input id="admin-acc-name" type="text" maxlength="80" autocomplete="off" />
+                  </div>
+                  <div class="auth-field">
+                    <label for="admin-acc-email" data-i18n="quiz.email.label">E-mail</label>
+                    <input id="admin-acc-email" type="email" maxlength="120" autocomplete="off" />
+                  </div>
+                  <div class="auth-field">
+                    <label for="admin-acc-statut" data-i18n="statut.label">Statut</label>
+                    <select id="admin-acc-statut" class="select">
+                      <option value="" data-i18n="statut.none">Choisir le statut</option>
+                      <option value="eleve" data-i18n="statut.eleve">Élève</option>
+                      <option value="etudiant" data-i18n="statut.etudiant">Étudiant à l'université</option>
+                      <option value="formation" data-i18n="statut.formation">En formation</option>
+                      <option value="prof" data-i18n="statut.prof">Professeur</option>
+                    </select>
+                  </div>
+                  <div class="auth-field">
+                    <label for="admin-acc-niveau" data-i18n="niveau.label">Niveau</label>
+                    <select id="admin-acc-niveau" class="select" data-niveau-select>
+                      <option value="" data-i18n="niveau.none">Choisir le niveau</option>
+                      <option value="college" data-i18n="niveau.college">3e (collège)</option>
+                      <option value="terminale-s" data-i18n="niveau.terminale-s">Terminale S</option>
+                      <option value="terminale-l" data-i18n="niveau.terminale-l">Terminale L</option>
+                    </select>
+                  </div>
+                  <div class="auth-field">
+                    <label for="admin-acc-filiere" data-i18n="filiere.label">Filière</label>
+                    <input id="admin-acc-filiere" type="text" maxlength="60" list="filiere-suggestions" autocomplete="off" />
+                  </div>
+                  <div class="auth-field">
+                    <label for="admin-acc-password" data-i18n="admin.accounts.password">Mot de passe</label>
+                    <input id="admin-acc-password" type="password" maxlength="256" autocomplete="new-password" />
+                    <small class="admin-hint" data-i18n="admin.accounts.passwordHint">Laisser vide pour conserver le mot de passe actuel.</small>
+                  </div>
+                  <div class="admin-form-actions">
+                    <button type="submit" class="btn btn-primary" id="admin-acc-save" data-i18n="admin.accounts.add">Ajouter le compte</button>
+                    <button type="button" class="btn btn-soft" id="admin-acc-cancel" data-i18n="admin.cancel" hidden>Annuler</button>
+                  </div>
+                  <p class="form-message" id="admin-acc-message" aria-live="polite"></p>
+                </form>
+                <div class="table-wrapper">
+                  <table class="history-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" data-i18n="participants.num">N°</th>
+                        <th scope="col" data-i18n="participants.name">Nom</th>
+                        <th scope="col" data-i18n="quiz.email.label">E-mail</th>
+                        <th scope="col" data-i18n="statut.label">Statut</th>
+                        <th scope="col" data-i18n="niveau.label">Niveau</th>
+                        <th scope="col" data-i18n="filiere.label">Filière</th>
+                        <th scope="col" data-i18n="admin.role">Rôle</th>
+                        <th scope="col" data-i18n="admin.actions">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-accounts"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title" data-i18n="admin.filieres.title">Filières</span>
+                  <span class="chip chip-amber" data-i18n="admin.filieres.badge">Vue détaillée</span>
+                </div>
+                <p class="admin-note" data-i18n="admin.filieres.lead">Effectifs, statuts et participants regroupés par filière.</p>
+                <div class="table-wrapper">
+                  <table class="history-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" data-i18n="admin.filieres.name">Filière</th>
+                        <th scope="col" data-i18n="admin.filieres.count">Effectif</th>
+                        <th scope="col" data-i18n="admin.filieres.statuts">Statuts</th>
+                        <th scope="col" data-i18n="admin.filieres.niveaux">Niveaux</th>
+                        <th scope="col" data-i18n="admin.filieres.members">Participants</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-filieres"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title" data-i18n="admin.results.title">Résultats et scores</span>
+                  <span class="chip chip-mint" data-i18n="admin.results.badge">Modifiable</span>
+                </div>
+                <p class="admin-note" data-i18n="admin.results.lead">Corrige un score ou supprime une passation. Les pourcentages sont recalculés automatiquement.</p>
+                <div class="table-wrapper">
+                  <table class="history-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" data-i18n="admin.results.date">Date</th>
+                        <th scope="col" data-i18n="admin.results.participant">Participant</th>
+                        <th scope="col" data-i18n="admin.results.quiz">Quiz</th>
+                        <th scope="col" data-i18n="admin.results.correct">Bonnes</th>
+                        <th scope="col" data-i18n="admin.results.total">Total</th>
+                        <th scope="col" data-i18n="admin.results.rate">Réussite</th>
+                        <th scope="col" data-i18n="admin.actions">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-results"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title" data-i18n="admin.contents.title">Contenus</span>
+                  <span class="chip chip-rose" data-i18n="admin.contents.badge">Fiches et quiz</span>
+                </div>
+                <p class="admin-note" data-i18n="admin.contents.lead">Supprime les fiches de la classe ou masque une question du quiz intégré.</p>
+                <h3 class="admin-subtitle" data-i18n="admin.contents.fiches">Fiches des participants</h3>
+                <div class="table-wrapper">
+                  <table class="history-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" data-i18n="admin.contents.owner">Propriétaire</th>
+                        <th scope="col" data-i18n="admin.contents.titleCol">Titre</th>
+                        <th scope="col" data-i18n="admin.contents.updated">Mise à jour</th>
+                        <th scope="col" data-i18n="admin.actions">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-notes"></tbody>
+                  </table>
+                </div>
+                <div class="admin-subtitle-row">
+                  <h3 class="admin-subtitle" data-i18n="admin.contents.quiz">Banque de quiz</h3>
+                  <button type="button" class="link-btn" id="admin-quiz-restore" data-i18n="admin.contents.restoreAll">Tout rétablir</button>
+                </div>
+                <div class="table-wrapper">
+                  <table class="history-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" data-i18n="admin.contents.question">Question</th>
+                        <th scope="col" data-i18n="admin.contents.subject">Matière</th>
+                        <th scope="col" data-i18n="admin.contents.answer">Réponse</th>
+                        <th scope="col" data-i18n="admin.contents.state">État</th>
+                        <th scope="col" data-i18n="admin.actions">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-quiz"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title">Absences signalées</span>
+                  <span class="chip chip-rose" id="admin-absences-count">0</span>
+                </div>
+                <p class="admin-note">Remontée automatique des absences validées en classe : élève, classe / filière, module, jour, date et heure.</p>
+                <div class="table-wrapper absences-table">
+                  <table class="history-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Élève</th>
+                        <th scope="col">Classe / filière</th>
+                        <th scope="col">Module</th>
+                        <th scope="col">Jour</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Heure</th>
+                        <th scope="col">Signalé par</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-absences"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title" data-i18n="admin.activity.title">Journal d'activité</span>
+                  <button type="button" class="link-btn" id="admin-activity-clear" data-i18n="admin.activity.clear">Effacer</button>
+                </div>
+                <p class="admin-note" data-i18n="admin.activity.lead">Historique des actions clés enregistrées sur cet appareil.</p>
+                <div class="table-wrapper">
+                  <table class="history-table activity-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" data-i18n="admin.activity.date">Date</th>
+                        <th scope="col" data-i18n="admin.activity.user">Utilisateur</th>
+                        <th scope="col" data-i18n="admin.activity.action">Action</th>
+                        <th scope="col" data-i18n="admin.activity.detail">Détail</th>
+                      </tr>
+                    </thead>
+                    <tbody id="admin-activity"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title" data-i18n="admin.backup.title">Sauvegarde globale</span>
+                  <span class="chip chip-amber" data-i18n="admin.backup.badge">JSON</span>
+                </div>
+                <p class="admin-note" data-i18n="admin.backup.lead">Exporte ou restaure les comptes, résultats, fiches, préférences et journal. Les PDF stockés dans le navigateur ne sont pas inclus.</p>
+                <div class="admin-key-row">
+                  <button type="button" class="btn btn-primary" id="admin-export" data-i18n="admin.backup.export">Exporter toute la base</button>
+                  <button type="button" class="btn btn-soft" id="admin-import" data-i18n="admin.backup.import">Restaurer une sauvegarde</button>
+                  <input type="file" id="admin-import-file" accept="application/json,.json" hidden />
+                </div>
+                <p class="form-message" id="admin-backup-message" aria-live="polite"></p>
+              </div>
+
+            </div>
+          </section>
+        </div>
+
+        <footer class="app-footer">
+          <p>© 2026 ByteQuest — <span data-i18n="brand.tagline">Apprends. Teste. Progresse.</span></p>
+          <p data-i18n="footer.right">Projet pédagogique • HTML, CSS et JavaScript natif</p>
+        </footer>
       </main>
     </div>
 
-    <footer class="app-footer">
-      <p>2026 ByteQuest</p>
-    </footer>
+    <!-- ============ Onboarding (niveau + filière) ============ -->
+    <div class="modal" id="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card onboard-card">
+        <div class="modal-head">
+          <h2 id="onboarding-title" data-i18n="onboard.title">Ton parcours</h2>
+          <button type="button" class="icon-btn" data-close-modal data-i18n-aria="a11y.close" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="onboard-field onboard-photo-field" id="onboard-photo-field">
+            <span class="onboard-label">Photo de profil</span>
+            <div class="onboard-photo">
+              <button type="button" class="onboard-photo-preview" id="onboard-photo-preview" aria-label="Choisir une photo de profil">B</button>
+              <div class="onboard-photo-actions">
+                <button type="button" class="btn btn-soft" id="onboard-photo-pick">Choisir une photo</button>
+                <button type="button" class="link-btn is-danger" id="onboard-photo-remove" hidden>Retirer la photo</button>
+                <small class="onboard-hint" id="onboard-photo-hint">JPG, PNG ou WebP · 8 Mo max. L'image est réduite et reste sur cet appareil.</small>
+              </div>
+              <input type="file" id="onboard-photo-input" accept="image/*" hidden />
+            </div>
+          </div>
+          <div class="onboard-field" id="onboard-name-field">
+            <label for="onboard-name">Nom affiché</label>
+            <input id="onboard-name" type="text" maxlength="80" autocomplete="name" placeholder="Ton nom ou ton pseudonyme" />
+            <small class="onboard-hint">Utilisé dans les statistiques, le classement et ta classe.</small>
+          </div>
+          <p class="onboard-lead" data-i18n="onboard.lead">Indique ton niveau et ta filière : ByteQuest adapte ton tableau de bord, tes fiches et tes exercices.</p>
+          <div class="onboard-field">
+            <span class="onboard-label" data-i18n="statut.label">Statut</span>
+            <div class="onboard-options" id="onboard-options" role="radiogroup" aria-label="Statut"></div>
+          </div>
+          <div class="onboard-field" id="onboard-niveau-field" hidden>
+            <label for="onboard-niveau" data-i18n="niveau.label">Niveau</label>
+            <select id="onboard-niveau" class="select" data-niveau-select>
+              <option value="" data-i18n="niveau.none">Choisir mon niveau</option>
+              <option value="college" data-i18n="niveau.college">3e (collège)</option>
+              <option value="terminale-s" data-i18n="niveau.terminale-s">Terminale S</option>
+              <option value="terminale-l" data-i18n="niveau.terminale-l">Terminale L</option>
+            </select>
+          </div>
+          <div class="onboard-field" id="onboard-filiere-field">
+            <label for="onboard-filiere" data-i18n="filiere.label">Filière</label>
+            <input id="onboard-filiere" type="text" maxlength="60" list="filiere-suggestions" data-i18n-placeholder="ph.filiere" placeholder="Ex. : Informatique" autocomplete="off" />
+            <small class="onboard-hint" data-i18n="onboard.filiere.hint">Saisie libre : indique ta filière ou ton option.</small>
+          </div>
+          <div class="onboard-actions">
+            <button type="button" class="btn btn-primary" id="onboard-save" data-i18n="onboard.start">Commencer</button>
+            <button type="button" class="link-btn" id="onboard-skip" data-i18n="onboard.later">Plus tard</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-    <script src="script.js" defer></script>
+    <!-- ============ Lecture d'une partie de cours ============ -->
+    <div class="modal lesson-modal" id="lesson-modal" role="dialog" aria-modal="true" aria-labelledby="lesson-title" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card lesson-card">
+        <div class="modal-head">
+          <h2 id="lesson-title">Partie du cours</h2>
+          <button type="button" class="icon-btn" data-close-modal aria-label="Fermer">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="lesson-meta" id="lesson-meta"></p>
+          <div class="lesson-body" id="lesson-body"></div>
+          <div class="lesson-actions">
+            <button type="button" class="btn btn-primary" id="lesson-open-pdf">Ouvrir le PDF</button>
+            <button type="button" class="btn btn-soft" data-close-modal>Fermer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <datalist id="filiere-suggestions">
+      <option value="Informatique"></option>
+      <option value="Droit"></option>
+      <option value="Médecine"></option>
+      <option value="Gestion"></option>
+      <option value="Sciences"></option>
+      <option value="Lettres & langues"></option>
+    </datalist>
+
+    <!-- ============ Paramètres ============ -->
+    <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="modal-backdrop" data-close-modal></div>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="settings-title" data-i18n="settings.title">Paramètres</h2>
+          <button type="button" class="icon-btn" data-close-modal data-i18n-aria="a11y.close" aria-label="Fermer">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="settings-profile" id="settings-profile">
+            <div class="settings-profile-head">
+              <strong>Mon profil</strong>
+              <small>Ces informations viennent de ton inscription et restent visibles sur ta fiche profil.</small>
+            </div>
+            <dl class="settings-identity" id="settings-identity">
+              <div><dt>Nom</dt><dd id="settings-id-name">—</dd></div>
+              <div><dt>Statut</dt><dd id="settings-id-statut">—</dd></div>
+              <div><dt>Filière</dt><dd id="settings-id-filiere">—</dd></div>
+              <div><dt>Niveau</dt><dd id="settings-id-niveau">—</dd></div>
+            </dl>
+            <div class="settings-profile-actions">
+              <button type="button" class="btn btn-soft" id="profile-edit">Modifier mes informations</button>
+            </div>
+            <div class="settings-class-join">
+              <strong>Mes classes</strong>
+              <small>Rejoins une classe avec le code donné par ton professeur.</small>
+              <div class="class-inline-form">
+                <label class="sr-only" for="profile-class-code">Code de classe</label>
+                <input id="profile-class-code" type="text" maxlength="8" placeholder="Code de classe" autocomplete="off" />
+                <button type="button" class="btn btn-soft" id="profile-class-join">Rejoindre</button>
+              </div>
+              <p class="form-message" id="profile-class-message" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="settings.language">Langue</strong>
+              <small data-i18n="settings.language.hint">Appliquée immédiatement à toute l'interface.</small>
+            </div>
+            <select id="lang-select" class="select">
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+              <option value="wo">Wolof</option>
+              <option value="zh">简体中文</option>
+              <option value="ar">العربية</option>
+              <option value="es">Español</option>
+              <option value="pt">Português</option>
+              <option value="de">Deutsch</option>
+            </select>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="pref.theme">Apparence</strong>
+              <small data-i18n="pref.theme.hint">Thème clair ou sombre.</small>
+            </div>
+            <div class="segmented" id="theme-group" role="group" data-i18n-aria="a11y.theme" aria-label="Apparence">
+              <button type="button" data-theme="light" class="is-active" data-i18n="pref.theme.light">Clair</button>
+              <button type="button" data-theme="dark" data-i18n="pref.theme.dark">Sombre</button>
+            </div>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="pref.contrast">Contraste élevé</strong>
+              <small data-i18n="pref.contrast.hint">Renforce les bordures et les textes.</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="contrast-toggle" />
+              <span></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="pref.serif">Police de lecture</strong>
+              <small data-i18n="pref.serif.hint">Adaptée aux longues sessions.</small>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="serif-toggle" />
+              <span></span>
+            </label>
+          </div>
+
+          <div class="settings-row">
+            <div>
+              <strong data-i18n="settings.timeout">Verrouillage de session</strong>
+              <small data-i18n="settings.timeout.hint">Déconnexion automatique (étudiant et admin) après inactivité.</small>
+            </div>
+            <select id="admin-timeout" class="select">
+              <option value="5">5 min</option>
+              <option value="10" selected>10 min</option>
+              <option value="30">30 min</option>
+              <option value="0" data-i18n="settings.timeout.off">Désactivé</option>
+            </select>
+          </div>
+
+          <div class="settings-row settings-data-row" id="settings-data-row">
+            <div>
+              <strong data-i18n="settings.personal.title">Mes données</strong>
+              <small data-i18n="settings.personal.hint">Supprime uniquement tes PDF et tes scores personnels sur cet appareil.</small>
+            </div>
+            <div class="settings-data-actions">
+              <button type="button" class="btn btn-soft is-danger" id="settings-clear-pdfs" data-i18n="settings.personal.pdfs">Supprimer mes PDF</button>
+              <button type="button" class="btn btn-soft is-danger" id="settings-clear-scores" data-i18n="settings.personal.scores">Réinitialiser mes scores</button>
+            </div>
+          </div>
+          <p class="form-message" id="settings-data-message" aria-live="polite"></p>
+
+          <section class="settings-block" id="settings-backup" aria-labelledby="settings-backup-title">
+            <div class="settings-block-head">
+              <strong id="settings-backup-title">Sauvegarde</strong>
+              <small>Télécharge tes données, tes cours PDF, tes TD et leurs corrections, puis restaure-les sans perte.</small>
+            </div>
+            <div class="settings-backup-actions">
+              <button type="button" class="btn btn-soft btn-block" id="settings-export">Télécharger ma sauvegarde</button>
+              <button type="button" class="btn btn-soft btn-block" id="settings-import">Restaurer un fichier</button>
+              <button type="button" class="btn btn-soft btn-block" id="settings-export-zip">Télécharger la sauvegarde ZIP (PDF inclus)</button>
+              <button type="button" class="btn btn-soft btn-block" id="settings-import-zip">Restaurer une sauvegarde ZIP</button>
+            </div>
+            <input type="file" id="settings-import-file" accept="application/json" hidden />
+            <input type="file" id="settings-zip-file" accept=".zip,application/zip" hidden />
+            <p class="form-message" id="settings-backup-message" aria-live="polite"></p>
+
+            <div class="backup-picker" id="backup-picker">
+              <div class="backup-picker-head">
+                <strong>Télécharger une sélection</strong>
+                <small>Choisis les fichiers à récupérer : tes cours PDF, tes TD et les fichiers déposés dans tes classes (professeur ou tes propres copies).</small>
+              </div>
+              <div class="backup-picker-tools">
+                <button type="button" class="link-btn" id="backup-select-all">Tout sélectionner</button>
+                <button type="button" class="link-btn" id="backup-select-none">Tout désélectionner</button>
+                <span class="chip" id="backup-selection-count">0 fichier</span>
+              </div>
+              <div class="backup-file-list" id="backup-file-list"></div>
+              <p class="empty-state" id="backup-files-empty">Aucun fichier disponible pour le moment. Importe un PDF dans Mes cours ou rejoins une classe.</p>
+              <button type="button" class="btn btn-soft btn-block" id="backup-download-selection" disabled>Télécharger la sélection (ZIP)</button>
+              <p class="form-message" id="backup-selection-message" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <section class="settings-block" id="settings-trash" aria-labelledby="settings-trash-title">
+            <div class="settings-block-head">
+              <strong id="settings-trash-title">Corbeille</strong>
+              <span class="chip" id="trash-count">0 élément</span>
+            </div>
+            <small>Les cours et TD supprimés restent ici. Restaure-les à leur place d'origine ou supprime-les définitivement.</small>
+            <div class="trash-list" id="trash-list"></div>
+            <p class="empty-state" id="trash-empty">La corbeille est vide.</p>
+            <div class="trash-actions">
+              <button type="button" class="btn btn-soft is-danger" id="trash-empty-btn">Vider la corbeille</button>
+            </div>
+            <p class="form-message" id="trash-message" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Guide d'utilisation ============ -->
+    <div class="modal" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title" hidden>
+      <div class="modal-backdrop" data-guide-close></div>
+      <div class="modal-card guide-card">
+        <div class="modal-head">
+          <h2 id="guide-title">Guide d'utilisation &amp; Fonctionnement</h2>
+          <button type="button" class="icon-btn" data-guide-close aria-label="Fermer le guide">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          <div class="guide-tools">
+            <div class="guide-search">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke-width="1.9"/><path d="M16 16 L20.5 20.5" stroke-width="1.9" stroke-linecap="round"/></svg>
+              <label class="sr-only" for="guide-search">Rechercher dans le guide</label>
+              <input type="search" id="guide-search" placeholder="Rechercher un champ, une section… (ex. : filière, ZIP, corbeille)" autocomplete="off" aria-controls="guide-sections" />
+            </div>
+            <p class="guide-search-status" id="guide-search-status" role="status" aria-live="polite"></p>
+            <div class="guide-index" aria-label="Sommaire du guide">
+              <button type="button" data-guide-jump="guide-demarrer">Démarrage</button>
+              <button type="button" data-guide-jump="guide-cours">Mes cours</button>
+              <button type="button" data-guide-jump="guide-td">TD &amp; Corrections</button>
+              <button type="button" data-guide-jump="guide-flags">Flags &amp; Quiz</button>
+              <button type="button" data-guide-jump="guide-prof">Espace Professeur</button>
+              <button type="button" data-guide-jump="guide-stats">Statistiques</button>
+              <button type="button" data-guide-jump="guide-parametres">Paramètres &amp; Sauvegarde</button>
+              <button type="button" data-guide-jump="guide-astuces">Astuces &amp; dépannage</button>
+            </div>
+          </div>
+
+          <div id="guide-sections">
+            <details class="guide-section" id="guide-demarrer" open>
+              <summary>
+                <span class="guide-step" aria-hidden="true">1</span>
+                <span class="guide-summary-text">
+                  <strong>Démarrage : compte, niveau et filière</strong>
+                  <small>Se connecter et comprendre à quoi servent les champs d'inscription.</small>
+                </span>
+              </summary>
+              <div class="guide-body">
+                <p>ByteQuest rassemble tes cours PDF, tes TD, tes quiz, tes flashcards et tes statistiques dans une seule application. Tout est enregistré <strong>dans ton navigateur</strong> : aucun fichier n'est envoyé sur un serveur. Commence par créer ton compte, puis remplis ton profil.</p>
+                <dl class="guide-fields">
+                  <dt>Nom</dt>
+                  <dd>Le nom affiché dans les statistiques, le classement et ta classe. Utilise ton vrai nom ou un pseudonyme stable si ton professeur doit te reconnaître.</dd>
+                  <dt>Statut</dt>
+                  <dd>Élève, étudiant à l'université, en formation ou professeur. Ce choix adapte les niveaux proposés : un élève voit le collège et le lycée, un étudiant voit les années universitaires.</dd>
+                  <dt>Niveau</dt>
+                  <dd>Ta classe actuelle (par exemple 3e, Terminale S, L1, L3, Master). Il filtre les cours, les TD, les quiz et les statistiques : tu ne vois que ce qui correspond à ton niveau.</dd>
+                  <dt>Filière</dt>
+                  <dd>Ta matière principale (Informatique, Droit, Médecine, Gestion…). Champ libre avec suggestions : tape ta filière exacte. Elle sert de filtre principal et sépare les tableaux de statistiques et les listes de participants. Deux filières ne mélangent jamais leurs données.</dd>
+                  <dt>E-mail</dt>
+                  <dd>Ton identifiant de connexion. Il reste dans ce navigateur et n'est utilisé que pour retrouver ton compte local.</dd>
+                  <dt>Mot de passe</dt>
+                  <dd>Au moins 6 caractères. Il protège l'accès à ton espace sur cet appareil ; note-le quelque part, car il n'y a pas de récupération par e-mail.</dd>
+                </dl>
+                <p><strong>Pourquoi le convertisseur apparaît seulement en Informatique ?</strong> Le convertisseur de bases numériques (binaire, hexadécimal…) et le calcul binaire sont des outils propres à l'informatique. Pour les autres filières, ByteQuest masque ce module et propose à la place les formules et la calculatrice liées à ton cours actif. Si tu changes de filière dans ton profil, le menu se met à jour immédiatement.</p>
+                <p class="guide-note"><strong>Bon à savoir :</strong> le niveau et la filière sont obligatoires pour les profils universitaire et formation. Sans eux, les listes resteraient vides et les quiz ne pourraient pas être ciblés.</p>
+              </div>
+            </details>
+
+            <details class="guide-section" id="guide-cours">
+              <summary>
+                <span class="guide-step" aria-hidden="true">2</span>
+                <span class="guide-summary-text">
+                  <strong>Mes cours (PDF)</strong>
+                  <small>Importer, renommer, télécharger, supprimer et retrouver un cours.</small>
+                </span>
+              </summary>
+              <div class="guide-body">
+                <p>Ouvre <strong>Mes cours</strong> dans le menu. Dépose un fichier PDF dans la zone d'import ou clique sur <strong>Choisir un cours</strong>. Les PDF uniquement sont acceptés, <strong>15 Mo maximum</strong> par fichier, et tu peux en sélectionner plusieurs d'un coup.</p>
+                <p>ByteQuest lit le texte du PDF, le découpe en parties et s'en sert ensuite pour les flags, les quiz et les corrections de TD. Un PDF scanné en image ne contient pas de texte : il s'affiche, mais ne peut pas alimenter les quiz ni les corrections.</p>
+                <dl class="guide-fields">
+                  <dt>Nom du cours</dt>
+                  <dd>Le titre que tu reconnaîtras dans les listes. Renomme-le librement (par exemple « Algorithmique — chapitre 3 »).</dd>
+                  <dt>Matière</dt>
+                  <dd>La matière associée au cours. Elle détermine le classement du cours, les questions générées et les statistiques par matière.</dd>
+                  <dt>Fichier PDF</dt>
+                  <dd>Le document lui-même. Le bouton de remplacement permet d'envoyer une nouvelle version sans perdre la fiche du cours.</dd>
+                </dl>
+                <p>Sur chaque carte de cours, tu peux <strong>renommer</strong>, <strong>changer la matière</strong>, <strong>remplacer le PDF</strong>, <strong>télécharger le fichier</strong> ou <strong>supprimer</strong>. Seuls tes propres cours sont modifiables : ceux d'un autre compte ou d'une classe restent en lecture seule.</p>
+                <p><strong>Corbeille ou suppression définitive ?</strong> Le bouton Supprimer envoie le cours dans la <strong>Corbeille</strong> (Paramètres). Il disparaît des listes, des quiz et des sauvegardes, mais reste récupérable. Dans la Corbeille, <strong>Restaurer</strong> le remet exactement à sa place ; <strong>Supprimer définitivement</strong> (avec confirmation) l'efface pour toujours. <strong>Vider la corbeille</strong> fait la même chose pour tous les éléments d'un coup : cette action est irréversible.</p>
+                <p class="guide-note"><strong>Astuce :</strong> le bouton « Étudier tous mes cours » élargit la portée du cours actif. Quand un seul cours est actif, les flags, les flashcards et les questions se concentrent sur ce PDF.</p>
+              </div>
+            </details>
+
+            <details class="guide-section" id="guide-td">
+              <summary>
+                <span class="guide-step" aria-hidden="true">3</span>
+                <span class="guide-summary-text">
+                  <strong>TD &amp; Corrections</strong>
+                  <small>Déposer un TD, le classer par matière et le corriger avec ton cours.</small>
+                </span>
+              </summary>
+              <div class="guide-body">
+                <p>Dans <strong>TD</strong>, dépose un énoncé PDF (15 Mo maximum) ou clique sur <strong>Choisir un TD</strong>. ByteQuest analyse le texte et <strong>classe automatiquement le TD par matière</strong> : un exercice de mathématiques rejoint Mathématiques, un exercice d'algorithmique rejoint Informatique. Tu peux corriger la matière depuis la ligne du TD si le classement n'est pas celui attendu.</p>
+                <p>Pour corriger, ouvre le panneau <strong>Correction</strong>, choisis le TD dans « TD à corriger », puis le cours de référence dans « Cours de référence » (<strong>Tous mes cours</strong> ou un seul PDF), et clique sur <strong>Corriger ce TD</strong>.</p>
+                <dl class="guide-fields">
+                  <dt>TD à corriger</dt>
+                  <dd>La liste de tes TD importés, filtrés sur ton niveau et ta filière.</dd>
+                  <dt>Cours de référence</dt>
+                  <dd>Le ou les cours PDF qui servent de base à la correction. « Tous mes cours » compare le TD à l'ensemble de tes leçons.</dd>
+                  <dt>Corriger ce TD</dt>
+                  <dd>Lance la correction locale : chaque question du TD est rapprochée des parties de tes cours.</dd>
+                </dl>
+                <p>Chaque question corrigée affiche une piste de réponse, un pourcentage de <strong>fiabilité</strong> et un bouton <strong>Source : nom du cours — titre de la partie (partie ~page)</strong>. Clique sur cette source : la fenêtre de lecture s'ouvre directement sur la bonne partie du cours, à la page approximative indiquée, pour relire le passage concerné.</p>
+                <p>Le bouton <strong>Télécharger la correction (PDF)</strong>, en haut de la correction, enregistre une version imprimable. Ce PDF est aussi inclus dans la sauvegarde ZIP (dossier <code>corrections/</code>).</p>
+                <p class="guide-note"><strong>Si aucune correspondance n'est trouvée :</strong> vérifie que le TD a la bonne matière et qu'un cours PDF du même sujet est bien présent dans « Mes cours ». La correction ne devine pas : elle s'appuie uniquement sur tes propres leçons.</p>
+              </div>
+            </details>
+
+            <details class="guide-section" id="guide-flags">
+              <summary>
+                <span class="guide-step" aria-hidden="true">4</span>
+                <span class="guide-summary-text">
+                  <strong>Flags &amp; Quiz</strong>
+                  <small>Cibler les parties à réviser et lancer un quiz dessus.</small>
+                </span>
+              </summary>
+              <div class="guide-body">
+                <p>La carte <strong>Flags de révision</strong> (dans Mes cours) liste les parties de chaque PDF. Coche <strong>une ou plusieurs parties</strong> : le compteur « x / y sélectionnée(s) » se met à jour, et le bouton <strong>Quiz sur mes flags</strong> apparaît.</p>
+                <ul>
+                  <li><strong>Quiz sur mes flags</strong> lance un quiz qui ne porte que sur les passages cochés.</li>
+                  <li><strong>Effacer les flags</strong> décoche tout et revient au quiz complet.</li>
+                  <li>Les flags restent enregistrés pour ton compte : tu peux reprendre ta révision plus tard.</li>
+                </ul>
+                <p>Dans <strong>Quiz</strong>, tu choisis la <strong>matière</strong> avec le sélecteur. Les questions s'appuient sur les grandes lignes des leçons de « Mes cours » : chaque partie du PDF fournit une notion et une question. Sans cours importé, ByteQuest utilise sa banque de questions intégrée.</p>
+                <dl class="guide-fields">
+                  <dt>Matière</dt>
+                  <dd>Filtre les questions disponibles et adapte le titre du quiz.</dd>
+                  <dt>Source du quiz</dt>
+                  <dd>Le bandeau indique si les questions viennent de tes PDF ou de la banque intégrée, avec le nombre de questions et le niveau.</dd>
+                  <dt>Réponse et correction</dt>
+                  <dd>Chaque réponse est corrigée immédiatement avec une explication. Les erreurs alimentent « Notions à renforcer » dans les statistiques.</dd>
+                </dl>
+              </div>
+            </details>
+
+            <details class="guide-section" id="guide-prof">
+              <summary>
+                <span class="guide-step" aria-hidden="true">5</span>
+                <span class="guide-summary-text">
+                  <strong>Espace Professeur &amp; Interactions</strong>
+                  <small>Classes, ressources, devoirs, annonces et forum.</small>
+                </span>
+              </summary>
+              <div class="guide-body">
+                <p>Un <strong>professeur</strong> crée ses classes et y dépose ses ressources. Un <strong>étudiant</strong> rejoint une classe avec le code fourni par son enseignant, puis consulte les contenus en lecture seule.</p>
+                <dl class="guide-fields">
+                  <dt>Nom de la classe</dt>
+                  <dd>Le titre visible par les étudiants (par exemple « Informatique L3 »).</dd>
+                  <dt>Filière / matière</dt>
+                  <dd>Rattache la classe à une filière et permet de la retrouver dans les bons tableaux.</dd>
+                  <dt>Description</dt>
+                  <dd>Facultative : un repère court sur le programme de la classe.</dd>
+                  <dt>Code de classe</dt>
+                  <dd>Généré à la création. Partage-le : les étudiants le saisissent dans « Mes classes » (Paramètres) ou dans l'Espace Professeur pour rejoindre la classe.</dd>
+                </dl>
+                <p>Côté professeur, tu peux <strong>déposer cours et TD</strong>, <strong>modifier</strong> ou <strong>supprimer</strong> les ressources que tu as ajoutées, <strong>programmer des devoirs et des examens</strong> (titre, type, date) et <strong>publier des annonces</strong>. Le forum permet de répondre aux étudiants et de modérer les échanges.</p>
+                <p>Côté étudiant, la classe affiche les cours, les TD, le calendrier des devoirs et examens et les annonces. Tu peux <strong>rendre ta copie</strong> et <strong>répondre sur le forum</strong>, mais seul le professeur ajoute ou modifie les ressources.</p>
+                <p class="guide-note"><strong>Confidentialité :</strong> les classes, copies et messages restent dans ce navigateur. Si tu changes d'appareil, ils ne suivent pas automatiquement : utilise la sauvegarde ZIP.</p>
+              </div>
+            </details>
+
+            <details class="guide-section" id="guide-stats">
+              <summary>
+                <span class="guide-step" aria-hidden="true">6</span>
+                <span class="guide-summary-text">
+                  <strong>Statistiques &amp; Participants par filière</strong>
+                  <small>Lire les tableaux sans confondre les promotions.</small>
+                </span>
+              </summary>
+              <div class="guide-body">
+                <p>La page <strong>Statistiques</strong> présente d'abord ta progression personnelle, puis des tableaux collectifs. Chaque filière et chaque niveau possèdent leur propre table : les résultats ne sont jamais mélangés entre deux promotions.</p>
+                <dl class="guide-fields">
+                  <dt>Progression par matière</dt>
+                  <dd>Nombre de questions travaillées, taux de réussite et cartes comprises, matière par matière.</dd>
+                  <dt>Notions à renforcer</dt>
+                  <dd>Les huit questions les plus souvent échouées dans tes quiz terminés : utilise-les comme liste de révision.</dd>
+                  <dt>Statistiques par filière</dt>
+                  <dd>Une carte par filière et par niveau, avec les résultats regroupés. Filtre avec ton profil pour ne voir que ta promotion.</dd>
+                  <dt>Résultats de chaque participant</dt>
+                  <dd>Participant, numéro, quiz, score, pourcentage et date : l'historique détaillé des tentatives.</dd>
+                  <dt>Classement</dt>
+                  <dd>Classe les participants par score. Le sélecteur permet de filtrer sur un quiz précis ; la durée du quiz est affichée.</dd>
+                </dl>
+                <p>La page <strong>Participants</strong> reprend ces informations sous forme de <strong>listes numérotées par filière</strong>, avec la progression et les résultats de chacun. Un participant d'une autre filière n'apparaît pas dans ta liste.</p>
+              </div>
+            </details>
+
+            <details class="guide-section" id="guide-parametres">
+              <summary>
+                <span class="guide-step" aria-hidden="true">7</span>
+                <span class="guide-summary-text">
+                  <strong>Paramètres, Sauvegarde, Corbeille &amp; Apparence</strong>
+                  <small>Profil, sauvegardes ZIP, corbeille et thème clair ou sombre.</small>
+                </span>
+              </summary>
+              <div class="guide-body">
+                <p>Les <strong>Paramètres</strong> regroupent ton profil, la langue, l'apparence, la sécurité et tes données. Le profil (nom, statut, niveau, filière) filtre immédiatement les cours, TD, quiz et statistiques.</p>
+                <dl class="guide-fields">
+                  <dt>Mon profil</dt>
+                  <dd>Les Paramètres rappellent ton nom, ton statut, ta filière et ton niveau, sans les ressaisir : ces informations viennent de l'inscription. Le bouton <strong>Modifier mes informations</strong> ouvre la fiche profil, le même formulaire que le stylo de la carte profil (statut, niveau, filière, nom et photo).</dd>
+                  <dt>Apparence</dt>
+                  <dd>Bascule entre <strong>Clair</strong> et <strong>Sombre</strong>. Toutes les couleurs passent par des variables CSS : textes, boutons, tableaux et badges restent lisibles dans les deux thèmes. « Contraste élevé » renforce encore les bordures et les textes ; « Police de lecture » choisit une police adaptée aux longues sessions.</dd>
+                  <dt>Verrouillage de session</dt>
+                  <dd>Déconnexion automatique après inactivité (5, 10, 30 minutes ou désactivé). Pratique sur un ordinateur partagé.</dd>
+                  <dt>Télécharger ma sauvegarde</dt>
+                  <dd>Enregistre un fichier JSON avec tes données : profil, notes, scores, préférences et listes. Léger, mais sans les PDF.</dd>
+                  <dt>Restaurer un fichier</dt>
+                  <dd>Recharge une sauvegarde JSON. Les données présentes sont remplacées par celles du fichier, après confirmation.</dd>
+                  <dt>Télécharger une sélection</dt>
+                  <dd>Sous les boutons de sauvegarde, coche uniquement les fichiers voulus : tes cours PDF, tes TD, les cours et TD déposés par ton professeur, ou tes copies rendues. Le bouton <strong>Télécharger la sélection (ZIP)</strong> ne récupère que ces fichiers, rangés dans des dossiers par source.</dd>
+                  <dt>Télécharger la sauvegarde ZIP (PDF inclus)</dt>
+                  <dd>Enregistre une archive complète : données, cours (<code>pdfs/</code>), TD (<code>tds/</code>) et corrections (<code>corrections/</code>). C'est la sauvegarde à garder pour changer d'appareil.</dd>
+                  <dt>Restaurer une sauvegarde ZIP</dt>
+                  <dd>Réinstalle les données et les fichiers, dans leur état d'origine. Les éléments qui étaient dans la corbeille sont restaurés et ressortent de la corbeille.</dd>
+                  <dt>Mes données</dt>
+                  <dd>« Supprimer mes PDF » envoie tes cours dans la Corbeille ; « Réinitialiser mes scores » efface l'historique de tes quiz sur cet appareil.</dd>
+                </dl>
+                <p><strong>Télécharger une correction de TD :</strong> ouvre TD, lance « Corriger ce TD », puis clique sur <strong>Télécharger la correction (PDF)</strong> en haut du résultat. Pour tout récupérer d'un coup, utilise la sauvegarde ZIP : elle contient le dossier <code>corrections/</code>.</p>
+                <p><strong>Corbeille :</strong> chaque élément supprimé affiche son type (cours ou TD), sa matière et sa date de suppression. <strong>Restaurer</strong> le remet à sa place ; <strong>Supprimer définitivement</strong> demande une confirmation et ne peut pas être annulé ; <strong>Vider la corbeille</strong> efface tous les éléments après confirmation.</p>
+              </div>
+            </details>
+
+            <details class="guide-section" id="guide-astuces">
+              <summary>
+                <span class="guide-step" aria-hidden="true">8</span>
+                <span class="guide-summary-text">
+                  <strong>Astuces &amp; dépannage</strong>
+                  <small>Raccourcis et solutions aux petits blocages.</small>
+                </span>
+              </summary>
+              <div class="guide-body">
+                <ul>
+                  <li><strong>Chercher un module :</strong> la barre de recherche en haut, ou <strong>Ctrl + K</strong> (<strong>⌘ + K</strong> sur Mac).</li>
+                  <li><strong>Importer plus vite :</strong> glisse-dépose tes PDF directement dans la zone d'import.</li>
+                  <li><strong>Fichier refusé :</strong> vérifie qu'il s'agit bien d'un PDF de moins de 15 Mo.</li>
+                  <li><strong>Quiz sans questions :</strong> importe d'abord un cours dans « Mes cours », ou choisis une autre matière.</li>
+                  <li><strong>Correction vide :</strong> vérifie la matière du TD et le cours de référence sélectionné.</li>
+                  <li><strong>Textes illisibles :</strong> bascule le thème ou active « Contraste élevé » dans les Paramètres.</li>
+                  <li><strong>Changer d'appareil :</strong> télécharge la sauvegarde ZIP, puis restaure-la sur le nouvel appareil.</li>
+                </ul>
+                <p class="guide-note"><strong>Important :</strong> les données vivent dans le navigateur de cet appareil. Vider les données du navigateur ou naviguer en mode privé peut les effacer : pense à télécharger régulièrement ta sauvegarde ZIP.</p>
+              </div>
+            </details>
+          </div>
+          <p class="empty-state" id="guide-empty" hidden>Aucune section ne correspond à cette recherche. Essaie un mot plus court, par exemple « PDF », « quiz » ou « thème ».</p>
+          <p class="guide-foot">Le guide reste accessible à tout moment depuis la carte « Besoin d'aide ? » du menu. Pour une question qui n'y figure pas, utilise « Contacter l'équipe ».</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+    <script src="data.js?v=29" defer></script>
+    <script src="pdf-indexer.js?v=29" defer></script>
+    <script src="study-tools.js?v=29" defer></script>
+    <script src="lang.js?v=29" defer></script>
+    <script src="lang-extra.js?v=29" defer></script>
+    <script src="lang-dash.js?v=29" defer></script>
+    <script src="scope-utils.js?v=29" defer></script>
+    <script src="script.js?v=29" defer></script>
+    <script src="teacher.js?v=29" defer></script>
   </body>
 </html>
