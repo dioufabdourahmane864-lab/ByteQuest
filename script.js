@@ -2157,6 +2157,18 @@
   const normalizeAdminLogin = (value) => String(value || '').trim().toLowerCase().slice(0, 60);
   const normalizeAdminName = (value) => String(value || '').trim().slice(0, 60);
 
+  /**
+   * Code Admin : « ADMIN-2027-0000 » ou « ADMIN20270000 » (casse et espaces ignorés).
+   * Renvoie le code normalisé, ou une chaîne vide si le format n'est pas respecté.
+   */
+  function parseAdminCode(value) {
+    const clean = String(value || '').replace(/\s+/g, '').toUpperCase();
+    const match = clean.match(/^ADMIN-?(\d{4})-?(\d{4})$/);
+    if (!match) return '';
+    if (Number(match[1]) < 2026) return '';
+    return `ADMIN-${match[1]}-${match[2]}`;
+  }
+
   const ADMIN_HASH_ALGO = 'pbkdf2-sha256';
   const ADMIN_PBKDF2_ITERATIONS = 150000;
 
@@ -2377,7 +2389,12 @@
     }
 
     const who = byId('admin-who');
-    if (who) who.textContent = t('admin.who', { name: adminName() });
+    const profil = currentAdmin();
+    if (who) {
+      who.textContent = profil?.fonction
+        ? t('admin.who.fonction', { name: adminName(), fonction: profil.fonction })
+        : t('admin.who', { name: adminName() });
+    }
     const selfLogin = byId('admin-self-login');
     if (selfLogin) selfLogin.textContent = currentAdmin()?.login || '—';
 
@@ -2406,6 +2423,9 @@
     renderAdminFilieres();
     renderAdminResults();
     renderAdminAbsences();
+    renderAdminAlerts();
+    renderAdminGrades();
+    renderAdminClasses();
     renderAdminNotes();
     renderAdminQuiz();
     renderAdminsTable();
@@ -2577,7 +2597,75 @@
             <td>${escapeHtml(entry.time || '—')}</td>
             <td>${escapeHtml(entry.markedByName || '—')}</td>
           </tr>`).join('')
-      : '<tr><td colspan="7">Aucune absence signalée pour le moment.</td></tr>';
+      : `<tr><td colspan="7">${escapeHtml(t('admin.absences.empty'))}</td></tr>`;
+  }
+
+  function renderAdminAlerts() {
+    const body = byId('admin-alerts');
+    if (!body) return;
+    const list = (window.BQ_CLASSES?.adminAlerts?.() || []).slice().reverse();
+    const count = byId('admin-alerts-count');
+    if (count) count.textContent = String(list.length);
+    const typeLabel = (entry) => t(entry.type === 'examen' ? 'admin.type.examen' : entry.type === 'notes' ? 'admin.type.notes' : 'admin.type.devoir');
+    const statusKeys = {
+      'À traiter': 'admin.status.todo',
+      'Devoir programmé': 'admin.status.devoirProgramme',
+      'Examen programmé': 'admin.status.examenProgramme',
+      'Devoir reporté': 'admin.status.devoirReporte',
+      'Examen reporté': 'admin.status.examenReporte',
+      'Notes envoyées': 'admin.status.notesEnvoyees',
+    };
+    const statusLabel = (value) => (statusKeys[value] ? t(statusKeys[value]) : (value || '—'));
+    body.innerHTML = list.length
+      ? list.map((entry) => `
+          <tr>
+            <td>${escapeHtml(formatDate(entry.at))}</td>
+            <td><strong>${escapeHtml(typeLabel(entry))}</strong></td>
+            <td>${escapeHtml(statusLabel(entry.status))}</td>
+            <td>${escapeHtml(entry.className || '—')}</td>
+            <td class="admin-cell-wrap">${escapeHtml(entry.module || entry.title || '—')}</td>
+            <td>${escapeHtml(entry.date || '—')}${entry.time ? ` · ${escapeHtml(entry.time)}` : ''}</td>
+            <td>${escapeHtml(entry.teacherName || '—')}</td>
+          </tr>`).join('')
+      : `<tr><td colspan="7">${escapeHtml(t('admin.alerts.empty'))}</td></tr>`;
+  }
+
+  function renderAdminGrades() {
+    const body = byId('admin-grades');
+    if (!body) return;
+    const list = window.BQ_CLASSES?.allGrades?.() || [];
+    const count = byId('admin-grades-count');
+    if (count) count.textContent = String(list.length);
+    body.innerHTML = list.length
+      ? list.map((entry) => `
+          <tr>
+            <td>${escapeHtml(entry.className || '—')}${entry.filiere ? ` · ${escapeHtml(entry.filiere)}` : ''}</td>
+            <td>${escapeHtml(entry.module || '—')}</td>
+            <td><strong>${escapeHtml(entry.studentName || '—')}</strong></td>
+            <td>${escapeHtml(String(Number(entry.value)))}/20</td>
+            <td>${escapeHtml(entry.teacherName || entry.ownerName || '—')}</td>
+            <td>${escapeHtml(formatDate(entry.sentAt))}</td>
+          </tr>`).join('')
+      : `<tr><td colspan="6">${escapeHtml(t('admin.grades.empty'))}</td></tr>`;
+  }
+
+  function renderAdminClasses() {
+    const body = byId('admin-classes');
+    if (!body) return;
+    const list = window.BQ_CLASSES?.allClasses?.() || [];
+    const count = byId('admin-classes-count');
+    if (count) count.textContent = String(list.length);
+    body.innerHTML = list.length
+      ? list.map((entry) => `
+          <tr>
+            <td><strong>${escapeHtml(entry.name || '—')}</strong></td>
+            <td>${escapeHtml(entry.ownerName || '—')}</td>
+            <td>${escapeHtml(entry.filiere || '—')}</td>
+            <td>${Number(entry.members) || 0}</td>
+            <td>${Number(entry.schedule) || 0}</td>
+            <td>${Number(entry.grades) || 0}</td>
+          </tr>`).join('')
+      : `<tr><td colspan="6">${escapeHtml(t('admin.classes.empty'))}</td></tr>`;
   }
 
   function renderAdminNotes() {
@@ -2642,7 +2730,7 @@
         : t('admin.people.never');
       const isSelf = admin.id === adminId;
       return `<tr>
-        <td><strong>${escapeHtml(admin.name)}</strong>${isSelf ? ` <span class="chip chip-indigo">${escapeHtml(t('admin.people.self'))}</span>` : ''}</td>
+        <td><strong>${escapeHtml(admin.name)}</strong>${admin.fonction ? ` · ${escapeHtml(admin.fonction)}` : ''}${isSelf ? ` <span class="chip chip-indigo">${escapeHtml(t('admin.people.self'))}</span>` : ''}</td>
         <td>${escapeHtml(admin.login || '—')}</td>
         <td>${escapeHtml(when)}</td>
         <td class="admin-actions">
@@ -7673,24 +7761,16 @@
     byId('start-app')?.addEventListener('click', () => enterApp());
     byId('gate-auth')?.addEventListener('click', () => openGateAuth('signup'));
 
-    /* Accès administrateur : première configuration ou connexion nom/identifiant + mot de passe. */
+    /* Accès administrateur : prénom, nom, fonction et code ADMIN-AAAA-0000. */
     const teacherToggle = byId('gate-teacher-toggle');
     const teacherForm = byId('gate-teacher-form');
     const teacherLead = byId('gate-teacher-lead');
-    const teacherNameLabel = byId('gate-teacher-name-label');
-    const teacherPasswordLabel = byId('gate-teacher-password-label');
-    const teacherLoginField = byId('gate-teacher-login-field');
-    const teacherConfirmField = byId('gate-teacher-confirm-field');
     const teacherSubmit = byId('gate-teacher-submit');
 
     const renderTeacherGate = () => {
       const setup = getAdmins().length === 0;
-      if (teacherLoginField) teacherLoginField.hidden = !setup;
-      if (teacherConfirmField) teacherConfirmField.hidden = !setup;
-      if (teacherLead) teacherLead.textContent = t(setup ? 'admin.setup.lead' : 'admin.login.lead');
-      if (teacherNameLabel) teacherNameLabel.textContent = t(setup ? 'admin.setup.name' : 'admin.login.identifier');
-      if (teacherPasswordLabel) teacherPasswordLabel.textContent = t(setup ? 'admin.setup.password' : 'admin.code');
-      if (teacherSubmit) teacherSubmit.textContent = t(setup ? 'admin.setup.submit' : 'admin.enter');
+      if (teacherLead) teacherLead.textContent = t(setup ? 'admin.gate.leadSetup' : 'admin.gate.lead');
+      if (teacherSubmit) teacherSubmit.textContent = t(setup ? 'admin.gate.create' : 'admin.enter');
     };
     refreshTeacherGate = renderTeacherGate;
 
@@ -7698,35 +7778,66 @@
       if (!teacherForm) return;
       teacherForm.hidden = !teacherForm.hidden;
       teacherToggle.setAttribute('aria-expanded', String(!teacherForm.hidden));
-      if (!teacherForm.hidden) { renderTeacherGate(); byId('gate-teacher-name')?.focus(); }
+      if (!teacherForm.hidden) { renderTeacherGate(); byId('gate-teacher-firstname')?.focus(); }
     });
     teacherForm?.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const nameInput = byId('gate-teacher-name');
-      const loginInput = byId('gate-teacher-login');
-      const input = byId('gate-teacher-code');
-      const confirmInput = byId('gate-teacher-confirm');
+      const firstInput = byId('gate-teacher-firstname');
+      const lastInput = byId('gate-teacher-lastname');
+      const fonctionInput = byId('gate-teacher-fonction');
+      const codeInput = byId('gate-teacher-code');
       const message = byId('gate-teacher-message');
-      const setup = getAdmins().length === 0;
       const fail = (text, focus) => {
         if (message) { message.className = 'form-message is-error'; message.textContent = text; }
         focus?.focus();
       };
 
-      if (setup) {
-        const name = (nameInput?.value || '').trim();
-        const login = normalizeAdminLogin(loginInput?.value || '');
-        if (!validAdminName(name)) return fail(t('admin.people.badName'), nameInput);
-        if (!validAdminLogin(login)) return fail(t('admin.people.badLogin'), loginInput);
-        if ((confirmInput?.value || '') !== (input?.value || '')) return fail(t('admin.password.mismatch'), confirmInput);
-        const status = await addAdmin(name, login, input?.value || '');
-        if (status !== 'ok') return fail(adminCodeError(status), input);
-        if (!(await adminSignIn(login, input?.value || ''))) return fail(t('admin.badCredentials'), input);
-      } else if (!(await adminSignIn(nameInput?.value || '', input?.value || ''))) {
-        return fail(t('admin.badCredentials'), nameInput);
+      const first = (firstInput?.value || '').trim();
+      const last = (lastInput?.value || '').trim();
+      const fonction = (fonctionInput?.value || '').trim();
+      const code = parseAdminCode(codeInput?.value || '');
+
+      if (!validAdminName(first)) return fail(t('admin.gate.badName'), firstInput);
+      if (!validAdminName(last)) return fail(t('admin.gate.badName'), lastInput);
+      if (!fonction) return fail(t('admin.gate.badFonction'), fonctionInput);
+      if (!code) return fail(t('admin.gate.badCode'), codeInput);
+
+      const fullName = `${first} ${last}`;
+      const login = normalizeAdminLogin(fullName.replace(/\s+/g, '.'));
+      const admins = getAdmins();
+      const found = admins.find((admin) => normalizeAdminLogin(admin.login) === login
+        || normalizeAdminName(admin.name).toLowerCase() === fullName.toLowerCase()
+        || normalizeAdminName(`${admin.firstName || ''} ${admin.lastName || ''}`).toLowerCase() === fullName.toLowerCase());
+
+      if (found) {
+        /* Profil connu : on rafraîchit son identité avant la connexion. */
+        found.firstName = first;
+        found.lastName = last;
+        found.fonction = fonction;
+        found.role = 'admin';
+        saveAdmins(admins);
+      } else {
+        /* Champs et code valides : on crée directement le profil Admin. */
+        const record = {
+          id: uid('admin'),
+          firstName: first,
+          lastName: last,
+          name: fullName,
+          fonction,
+          role: 'admin',
+          login,
+          createdAt: new Date().toISOString(),
+          lastLoginAt: '',
+        };
+        await applyAdminPassword(record, code);
+        admins.push(record);
+        saveAdmins(admins);
       }
 
-      [nameInput, loginInput, input, confirmInput].forEach((field) => { if (field) field.value = ''; });
+      const identifier = found ? found.login : login;
+      if (!(await adminSignIn(identifier, code))) return fail(t('admin.gate.wrongCode'), codeInput);
+
+      [firstInput, lastInput, fonctionInput, codeInput].forEach((field) => { if (field) field.value = ''; });
       if (message) { message.className = 'form-message'; message.textContent = ''; }
       if (teacherForm) teacherForm.hidden = true;
       teacherToggle?.setAttribute('aria-expanded', 'false');
@@ -7734,7 +7845,7 @@
       document.body.classList.remove('is-gate');
       showModule('admin');
       renderAll();
-      toast(t(setup ? 'admin.setup.done' : 'admin.ok'), 'success');
+      toast(t(found ? 'admin.gate.welcome' : 'admin.gate.created'), 'success');
     });
 
     if (teacherForm && getAdmins().length === 0) {
@@ -7858,8 +7969,10 @@
     isAdmin,
     adminId: () => adminId,
     adminName,
+    adminIds: () => getAdmins().map((admin) => admin.id),
     participants: getParticipants,
     escapeHtml,
+    t,
     toast,
     logActivity,
     formatDate,

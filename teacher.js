@@ -12,6 +12,7 @@
 
   const CLASS_KEY = 'bytequestClasses';
   const NOTIF_KEY = 'bytequestClassNotifs';
+  const ALERT_KEY = 'bytequestAdminAlerts';
   const CLASS_STORE = 'classFiles';
   const MAX_FILE_BYTES = 15 * 1024 * 1024;
   const MAX_NAME = 80;
@@ -53,6 +54,16 @@
   };
   const toast = (text, tone) => { const host = app(); if (host) host.toast(text, tone); };
   const log = (action, detail) => { const host = app(); if (host) host.logActivity(action, detail); };
+  /** Traduction depuis le dictionnaire de l'application, avec repli français. */
+  const tr = (key, fallback, vars) => {
+    const host = app();
+    let text = host && host.t ? host.t(key) : '';
+    if (!text || text === key) text = fallback || key;
+    if (vars) {
+      Object.keys(vars).forEach((name) => { text = text.split(`{${name}}`).join(vars[name]); });
+    }
+    return text;
+  };
 
   /* ---------------------------------------------------------------
      1. Données et permissions
@@ -101,6 +112,8 @@
       schedule: Array.isArray(cls.schedule) ? cls.schedule : [],
       assignments: Array.isArray(cls.assignments) ? cls.assignments : [],
       forum: Array.isArray(cls.forum) ? cls.forum : [],
+      grades: Array.isArray(cls.grades) ? cls.grades : [],
+      gradesSentAt: typeof cls.gradesSentAt === 'string' ? cls.gradesSentAt : '',
     };
   }
 
@@ -132,7 +145,10 @@
   const canManage = (cls, v = viewer()) => Boolean(cls && v.role === 'teacher'
     && cls.ownerType === v.type && cls.ownerId === v.id);
   const isMember = (cls, v = viewer()) => Boolean(cls && v.id && cls.members.includes(v.id));
-  const canView = (cls, v = viewer()) => canManage(cls, v) || isMember(cls, v);
+  /* L'administration supervise toutes les classes en lecture seule ; un professeur
+     ne voit que les classes qu'il a créées (ou celles dont il est membre). */
+  const canView = (cls, v = viewer()) => canManage(cls, v) || isMember(cls, v)
+    || (v.role === 'teacher' && v.type === 'admin');
   /** Responsable de classe désigné par le professeur. */
   const isDelegate = (cls, v = viewer()) => Boolean(cls && v.id && cls.delegateId && cls.delegateId === v.id);
   /** Seuls le professeur et le responsable de classe gèrent l'appel. */
@@ -248,6 +264,53 @@
     if (!userId) return;
     writeNotifs(readNotifs().filter((item) => item.userId !== userId));
     app()?.refreshNotifications();
+  }
+
+  /* ---------------------------------------------------------------
+     2 ter. Alertes internes envoyées à l'administration (journal + notifications)
+     --------------------------------------------------------------- */
+  /**
+   * Journal lu par l'espace Administration : chaque programmation, report ou
+   * envoi de notes y laisse une trace (classe, module, date, heure, professeur).
+   * L'alerte est aussi poussée dans les notifications des administrateurs.
+   */
+  function readAlerts() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ALERT_KEY) || '[]');
+      return Array.isArray(raw) ? raw.filter((item) => item && typeof item.id === 'string') : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function writeAlerts(list) {
+    try {
+      localStorage.setItem(ALERT_KEY, JSON.stringify(list.slice(-300)));
+    } catch (error) { /* stockage plein : l'alerte est ignorée */ }
+  }
+
+  function adminIds() {
+    const host = app();
+    return host && host.adminIds ? host.adminIds() : [];
+  }
+
+  /** Enregistre l'alerte, prévient les administrateurs et le journal d'activité. */
+  function raiseAdminAlert(entry) {
+    const at = new Date().toISOString();
+    const alert = { id: uid('alert'), at, status: 'À traiter', ...entry };
+    const list = readAlerts();
+    list.push(alert);
+    writeAlerts(list);
+    const ids = adminIds();
+    if (ids.length && alert.className) {
+      const where = [alert.className, alert.module || alert.title, alert.date, alert.time]
+        .filter(Boolean).join(' · ');
+      pushNotif(ids, { id: alert.classId || '', name: alert.className },
+        tr('teacher.alert.notif', `Alerte interne administration : ${alert.status} — ${where}`, { status: alert.status, where }));
+    }
+    log(tr('teacher.alert.log', `Alerte interne administration · ${alert.status}`, { status: alert.status }), [alert.className, alert.module || alert.title, alert.date, alert.time]
+      .filter(Boolean).join(' · '));
+    return alert;
   }
 
   /* ---------------------------------------------------------------
@@ -407,9 +470,11 @@
     if (title) title.textContent = label;
     const lead = byId('classes-lead');
     if (lead) {
-      lead.textContent = v.role === 'teacher'
-        ? 'Crée tes classes, dépose cours et TD, programme devoirs et examens, publie des annonces et modère le forum. Toi seul gères les classes que tu as créées.'
-        : 'Retrouve les cours, TD, devoirs et annonces de tes classes. Tu peux rendre tes copies et échanger sur le forum ; seul ton professeur ajoute ou modifie les ressources.';
+      lead.textContent = v.role !== 'teacher'
+        ? 'Retrouve les cours, TD, devoirs et annonces de tes classes. Tu peux rendre tes copies et échanger sur le forum ; seul ton professeur ajoute ou modifie les ressources.'
+        : v.type === 'admin'
+          ? 'Vue globale de toutes les classes, de leurs professeurs et de leurs effectifs. Un professeur ne gère que ses propres classes ; l’administration supervise l’ensemble en lecture seule.'
+          : 'Crée tes classes, dépose cours et TD, programme devoirs et examens, publie des annonces et modère le forum. Toi seul gères les classes que tu as créées.';
     }
     const createToggle = byId('class-create-toggle');
     if (createToggle) createToggle.hidden = v.role !== 'teacher';
@@ -727,7 +792,10 @@
           <li class="sched-item is-${item.type === 'examen' ? 'examen' : 'devoir'}${past ? ' is-past' : ''}">
             <span class="sched-date"><strong>${day.day}</strong><small>${esc(day.month)}</small></span>
             <span class="sched-text"><strong>${esc(item.title)}</strong><small>${esc(detail)}${past ? ' · passé' : ''}</small></span>
-            ${manage ? `<button type="button" class="link-btn is-danger" data-class-action="delete-schedule" data-schedule-id="${esc(item.id)}">Retirer</button>` : ''}
+            ${manage ? `<span class="sched-actions">
+              <button type="button" class="link-btn" data-class-action="reschedule-schedule" data-schedule-id="${esc(item.id)}">${esc(tr('teacher.reschedule', 'Reporter'))}</button>
+              <button type="button" class="link-btn is-danger" data-class-action="delete-schedule" data-schedule-id="${esc(item.id)}">Retirer</button>
+            </span>` : ''}
           </li>`;
       }).join('')
       : '<p class="empty-state">Aucun devoir ni examen programmé.</p>';
@@ -765,7 +833,7 @@
             </div>
             ${item.instructions ? `<p>${esc(item.instructions)}</p>` : ''}
             ${manage
-              ? `<div class="assignment-actions"><span class="chip chip-indigo">${submissions.length} copie(s)</span><button type="button" class="link-btn is-danger" data-class-action="delete-assignment" data-assignment-id="${esc(item.id)}">Supprimer le devoir</button></div>${submissionRows}`
+              ? `<div class="assignment-actions"><span class="chip chip-indigo">${submissions.length} copie(s)</span><button type="button" class="link-btn" data-class-action="reschedule-assignment" data-assignment-id="${esc(item.id)}">${esc(tr('teacher.reschedule', 'Reporter'))}</button><button type="button" class="link-btn is-danger" data-class-action="delete-assignment" data-assignment-id="${esc(item.id)}">Supprimer le devoir</button></div>${submissionRows}`
               : `<div class="assignment-actions">
                   ${mine
                     ? `<span class="chip chip-mint">Copie rendue · ${esc(mine.fileName)}</span>
@@ -775,6 +843,15 @@
           </article>`;
       }).join('')
       : '<p class="empty-state">Aucun devoir ni examen à rendre pour le moment.</p>';
+
+    const grades = cls.grades.slice().sort((first, second) => String(second.at).localeCompare(String(first.at)));
+    const gradeRows = grades.length
+      ? `<ul class="grade-list">${grades.map((grade) => `
+          <li class="grade-row">
+            <span><strong>${esc(grade.studentName || 'Élève')}</strong> · ${esc(grade.module || 'Module')} · <span class="chip chip-mint">${esc(String(Number(grade.value)))}/20</span>${grade.comment ? `<small>${esc(grade.comment)}</small>` : ''}</span>
+            <span class="grade-meta">${grade.sentAt ? esc(tr('teacher.grades.sentOn', `Envoyée le ${hostFormatDate(grade.sentAt)}`, { date: hostFormatDate(grade.sentAt) })) : esc(tr('teacher.grades.pending', 'Pas encore envoyée'))}</span>
+          </li>`).join('')}</ul>`
+      : `<p class="empty-state">${esc(tr('teacher.grades.empty', 'Aucune note enregistrée pour le moment.'))}</p>`;
 
     const threads = cls.forum.filter((post) => !post.parentId);
     const forumRows = threads.length
@@ -914,6 +991,38 @@
             <button type="submit" class="btn btn-primary">Programmer le devoir</button>
           </form>` : ''}
         <div class="class-assignments">${assignmentRows}</div>
+      </section>
+
+      <section class="panel class-section" aria-labelledby="class-grades-title">
+        <div class="panel-head">
+          <span class="panel-title" id="class-grades-title">${esc(tr('teacher.grades.title', 'Notes de la classe'))}</span>
+          <span class="chip chip-mint">${grades.length}</span>
+        </div>
+        <p class="class-note">${esc(tr('teacher.grades.lead', "Saisis une note sur 20, puis envoie celles de la classe à l’administration : elles deviennent visibles dans l’espace Admin."))}</p>
+        ${manage ? `
+          <form class="class-form" data-class-form="grade" novalidate>
+            <div class="field"><label for="class-grade-student">${esc(tr('teacher.grades.student', 'Étudiant'))}</label>
+              <select id="class-grade-student" class="select" name="student"${members.length ? '' : ' disabled'}>
+                <option value="">${members.length ? esc(tr('teacher.grades.chooseStudent', 'Choisir un étudiant…')) : esc(tr('teacher.grades.noStudent', 'Aucun étudiant inscrit'))}</option>
+                ${members.map((student) => `<option value="${esc(student.id)}">${esc(student.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field"><label for="class-grade-module">${esc(tr('teacher.grades.module', 'Module / matière'))}</label>
+              <input id="class-grade-module" type="text" name="module" maxlength="80" placeholder="Ex. : Algorithmique" required />
+            </div>
+            <div class="field"><label for="class-grade-value">${esc(tr('teacher.grades.value', 'Note / 20'))}</label>
+              <input id="class-grade-value" type="number" name="value" min="0" max="20" step="0.25" required />
+            </div>
+            <div class="field"><label for="class-grade-comment">${esc(tr('teacher.grades.comment', 'Appréciation (facultatif)'))}</label>
+              <input id="class-grade-comment" type="text" name="comment" maxlength="160" />
+            </div>
+            <button type="submit" class="btn btn-primary"${members.length ? '' : ' disabled'}>${esc(tr('teacher.grades.save', 'Enregistrer la note'))}</button>
+          </form>
+          <div class="class-grade-actions">
+            <button type="button" class="btn btn-soft" data-class-action="send-grades">${esc(tr('teacher.grades.send', "Envoyer les notes à l’administration"))}</button>
+            <small class="class-note">${cls.gradesSentAt ? esc(tr('teacher.grades.lastSent', `Dernier envoi : ${hostFormatDate(cls.gradesSentAt)}`, { date: hostFormatDate(cls.gradesSentAt) })) : esc(tr('teacher.grades.neverSent', 'Aucun envoi pour le moment.'))}</small>
+          </div>` : ''}
+        ${gradeRows}
       </section>
 
       <section class="panel class-section" aria-labelledby="class-forum-title">
@@ -1097,8 +1206,19 @@
     };
     updateClass(cls.id, (draft) => draft.schedule.push(item));
     notifyMembers(cls, `${type === 'examen' ? 'Examen' : 'Devoir'} programmé : ${title} — ${date}.`);
-    log('Échéance programmée', `${title} · ${date} · ${cls.name}`);
-    toast('Échéance ajoutée à l’emploi du temps.', 'success');
+    raiseAdminAlert({
+      kind: 'schedule',
+      type,
+      title,
+      module: title,
+      date,
+      time: item.time,
+      className: cls.name,
+      classId: cls.id,
+      teacherName: cls.ownerName || viewer().name,
+      status: `${type === 'examen' ? 'Examen' : 'Devoir'} programmé`,
+    });
+    toast(tr('teacher.alert.scheduleAdded', 'Échéance ajoutée : l’administration reçoit une alerte interne.'), 'success');
     setNotice('', '');
     app()?.renderCalendar();
     render();
@@ -1144,10 +1264,183 @@
       submissions: [],
     }));
     notifyMembers(cls, `Nouveau devoir à rendre : ${title} — ${date}.`);
-    log('Devoir programmé', `${title} · ${date} · ${cls.name}`);
-    toast('Devoir programmé.', 'success');
+    raiseAdminAlert({
+      kind: 'assignment',
+      type: 'devoir',
+      title,
+      module: title,
+      date,
+      time: '',
+      className: cls.name,
+      classId: cls.id,
+      teacherName: cls.ownerName || viewer().name,
+      status: 'Devoir programmé',
+    });
+    toast(tr('teacher.alert.assignmentAdded', 'Devoir programmé : l’administration reçoit une alerte interne.'), 'success');
     setNotice('', '');
     app()?.renderCalendar();
+    render();
+  }
+
+  /** Reporte un devoir ou un examen de l'emploi du temps et alerte l'administration. */
+  function rescheduleSchedule(scheduleId) {
+    const cls = currentClass();
+    const v = viewer();
+    if (!cls || !canManage(cls, v)) {
+      toast('Seul le professeur de la classe peut reporter une échéance.', 'error');
+      return;
+    }
+    const item = cls.schedule.find((entry) => entry.id === scheduleId);
+    if (!item) return;
+    const value = window.prompt(`Nouvelle date (AAAA-MM-JJ) pour « ${item.title} »`, item.date);
+    if (value == null) return;
+    const date = value.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setNotice('Date invalide : utilise le format AAAA-MM-JJ.', 'error');
+    const timeValue = window.prompt('Nouvelle heure (HH:MM, vide pour conserver l’actuelle)', item.time || '');
+    if (timeValue == null) return;
+    const time = timeValue.trim().slice(0, 5);
+    if (time && !/^\d{2}:\d{2}$/.test(time)) return setNotice('Heure invalide : utilise le format HH:MM.', 'error');
+    const previous = `${item.date}${item.time ? ` ${item.time}` : ''}`;
+    updateClass(cls.id, (draft) => {
+      const target = draft.schedule.find((entry) => entry.id === scheduleId);
+      if (!target) return;
+      target.date = date;
+      target.time = time;
+      target.previousDate = item.date;
+      target.previousTime = item.time || '';
+      target.rescheduledAt = new Date().toISOString();
+    });
+    notifyMembers(cls, `${item.type === 'examen' ? 'Examen' : 'Devoir'} reporté : ${item.title} — ${date}${time ? ` ${time}` : ''}.`);
+    raiseAdminAlert({
+      kind: 'reschedule',
+      type: item.type,
+      title: item.title,
+      module: item.title,
+      date,
+      time,
+      previous,
+      className: cls.name,
+      classId: cls.id,
+      teacherName: v.name,
+      status: `${item.type === 'examen' ? 'Examen' : 'Devoir'} reporté`,
+    });
+    toast(tr('teacher.alert.scheduleMoved', 'Échéance reportée : l’administration reçoit une alerte interne.'), 'success');
+    setNotice('', '');
+    app()?.renderCalendar();
+    render();
+  }
+
+  /** Reporte la date de remise d'un devoir et alerte l'administration. */
+  function rescheduleAssignment(assignmentId) {
+    const cls = currentClass();
+    const v = viewer();
+    if (!cls || !canManage(cls, v)) {
+      toast('Seul le professeur de la classe peut reporter un devoir.', 'error');
+      return;
+    }
+    const assignment = cls.assignments.find((entry) => entry.id === assignmentId);
+    if (!assignment) return;
+    const value = window.prompt(`Nouvelle date de remise (AAAA-MM-JJ) pour « ${assignment.title} »`, assignment.date);
+    if (value == null) return;
+    const date = value.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return setNotice('Date invalide : utilise le format AAAA-MM-JJ.', 'error');
+    const previous = assignment.date;
+    updateClass(cls.id, (draft) => {
+      const target = draft.assignments.find((entry) => entry.id === assignmentId);
+      if (!target) return;
+      target.date = date;
+      target.previousDate = previous;
+      target.rescheduledAt = new Date().toISOString();
+    });
+    notifyMembers(cls, `Devoir reporté : ${assignment.title} — ${date}.`);
+    raiseAdminAlert({
+      kind: 'reschedule',
+      type: 'devoir',
+      title: assignment.title,
+      module: assignment.title,
+      date,
+      time: '',
+      previous,
+      className: cls.name,
+      classId: cls.id,
+      teacherName: v.name,
+      status: 'Devoir reporté',
+    });
+    toast(tr('teacher.alert.assignmentMoved', 'Devoir reporté : l’administration reçoit une alerte interne.'), 'success');
+    setNotice('', '');
+    app()?.renderCalendar();
+    render();
+  }
+
+  /** Enregistre une note sur 20 pour un étudiant inscrit à la classe. */
+  function addGrade(form) {
+    const cls = currentClass();
+    const v = viewer();
+    if (!cls || !canManage(cls, v)) {
+      toast(tr('teacher.grades.teacherOnly', 'Seul le professeur de la classe peut saisir des notes.'), 'error');
+      return;
+    }
+    const data = new FormData(form);
+    const studentId = String(data.get('student') || '');
+    const module = String(data.get('module') || '').trim().slice(0, 80);
+    const raw = String(data.get('value') || '').trim().replace(',', '.');
+    if (!raw) return setNotice(tr('teacher.grades.badValue', 'Saisis la note sur 20.'), 'error');
+    const value = Number(raw);
+    const student = (app()?.participants() || [])
+      .find((participant) => participant.id === studentId && cls.members.includes(participant.id));
+    if (!student) return setNotice(tr('teacher.grades.badStudent', 'Choisis un étudiant inscrit à la classe.'), 'error');
+    if (!module) return setNotice(tr('teacher.grades.badModule', 'Indique le module ou la matière de la note.'), 'error');
+    if (!Number.isFinite(value) || value < 0 || value > 20) {
+      return setNotice(tr('teacher.grades.badRange', 'La note doit être comprise entre 0 et 20.'), 'error');
+    }
+    updateClass(cls.id, (draft) => draft.grades.push({
+      id: uid('grade'),
+      studentId,
+      studentName: student.name,
+      module,
+      value: Math.round(value * 100) / 100,
+      comment: String(data.get('comment') || '').trim().slice(0, 160),
+      at: new Date().toISOString(),
+      teacherName: v.name,
+      sentAt: '',
+    }));
+    form.reset();
+    setNotice('', '');
+    toast(tr('teacher.grades.added', `Note enregistrée pour ${student.name} : ${Math.round(value * 100) / 100}/20.`, { name: student.name, value: Math.round(value * 100) / 100 }), 'success');
+    render();
+  }
+
+  /** Envoie à l'administration toutes les notes non encore transmises. */
+  function sendGrades() {
+    const cls = currentClass();
+    const v = viewer();
+    if (!cls || !canManage(cls, v)) {
+      toast(tr('teacher.grades.teacherOnly', 'Seul le professeur de la classe peut envoyer les notes.'), 'error');
+      return;
+    }
+    if (!cls.grades.length) return setNotice(tr('teacher.grades.noneToSend', 'Aucune note à envoyer pour le moment.'), 'error');
+    const pending = cls.grades.filter((grade) => !grade.sentAt);
+    if (!pending.length) return setNotice(tr('teacher.grades.alreadySent', 'Toutes les notes ont déjà été envoyées à l’administration.'), 'info');
+    const at = new Date().toISOString();
+    updateClass(cls.id, (draft) => {
+      draft.grades.forEach((grade) => { if (!grade.sentAt) grade.sentAt = at; });
+      draft.gradesSentAt = at;
+    });
+    raiseAdminAlert({
+      kind: 'grades',
+      type: 'notes',
+      title: `Notes de ${cls.name}`,
+      module: `${pending.length} note(s) · ${Array.from(new Set(pending.map((grade) => grade.module))).join(', ')}`,
+      date: at.slice(0, 10),
+      time: at.slice(11, 16),
+      className: cls.name,
+      classId: cls.id,
+      teacherName: v.name,
+      status: 'Notes envoyées',
+      count: pending.length,
+    });
+    toast(tr('teacher.grades.toastSent', `${pending.length} note(s) envoyée(s) à l’administration.`, { n: pending.length }), 'success');
+    setNotice(tr('teacher.grades.noticeSent', `Notes envoyées à l’administration : ${pending.length}.`, { n: pending.length }), 'success');
     render();
   }
 
@@ -1429,6 +1722,18 @@
       render();
       return;
     }
+    if (action === 'reschedule-schedule') {
+      rescheduleSchedule(trigger.dataset.scheduleId);
+      return;
+    }
+    if (action === 'reschedule-assignment') {
+      rescheduleAssignment(trigger.dataset.assignmentId);
+      return;
+    }
+    if (action === 'send-grades') {
+      sendGrades();
+      return;
+    }
     if (action === 'delete-schedule') {
       if (!window.confirm('Retirer cette échéance de l’emploi du temps ?')) return;
       updateClass(cls.id, (draft) => {
@@ -1509,6 +1814,7 @@
     if (kind === 'schedule') addSchedule(form);
     else if (kind === 'announcement') addAnnouncement(form);
     else if (kind === 'assignment') addAssignment(form);
+    else if (kind === 'grade') addGrade(form);
     else if (kind === 'forum') addForumPost(form);
     else if (kind === 'delegate') assignDelegate(form);
     else if (kind === 'rollcall') addRollcall(form);
@@ -1788,6 +2094,40 @@
     return events;
   }
 
+  /** Toutes les classes, en lecture seule, pour la supervision de l'administration. */
+  function allClasses() {
+    return readClasses().map(normalizeClass).map((cls) => ({
+      id: cls.id,
+      name: cls.name,
+      ownerName: cls.ownerName || '—',
+      filiere: cls.filiere || '',
+      members: cls.members.length,
+      schedule: cls.schedule.length,
+      assignments: cls.assignments.length,
+      grades: cls.grades.length,
+    })).sort((first, second) => first.name.localeCompare(second.name, 'fr'));
+  }
+
+  /** Notes déjà envoyées à l'administration, toutes classes confondues. */
+  function allGrades() {
+    const participants = app()?.participants() || [];
+    const rows = [];
+    readClasses().map(normalizeClass).forEach((cls) => {
+      cls.grades.filter((grade) => grade && grade.sentAt).forEach((grade) => {
+        const student = participants.find((participant) => participant.id === grade.studentId);
+        rows.push({
+          ...grade,
+          studentName: grade.studentName || (student ? student.name : 'Élève'),
+          className: cls.name,
+          classId: cls.id,
+          filiere: cls.filiere || '',
+          ownerName: cls.ownerName || '',
+        });
+      });
+    });
+    return rows.sort((first, second) => String(second.sentAt).localeCompare(String(first.sentAt))).slice(0, 500);
+  }
+
   /** Fichiers de classe visibles par l'utilisateur, pour le téléchargement sélectif. */
   function filesForViewer() {
     const v = viewer();
@@ -1821,5 +2161,8 @@
     dashboardSummary,
     openClass,
     absences: readAbsences,
+    adminAlerts: readAlerts,
+    allClasses,
+    allGrades,
   };
 })();
