@@ -298,7 +298,8 @@
      4. Comptes
      --------------------------------------------------------------- */
   let sessionUserId = '';
-  let gateAuthMode = 'login';
+  /* L'écran d'entrée affiche l'inscription par défaut ; la connexion reste à un clic. */
+  let gateAuthMode = 'signup';
   /* Libellés dynamiques du formulaire admin d'accueil, rafraîchis au changement de langue. */
   let refreshTeacherGate = null;
 
@@ -330,43 +331,123 @@
     if (locked) renderGateSession();
   }
 
+  /**
+   * Rend la vue d'entrée (#welcome-screen.gate.is-auth) :
+   * - mode « signup » (défaut) : formulaire d'inscription complet ;
+   * - mode « login » : e-mail + mot de passe dans la même mise en page deux colonnes.
+   */
   function renderGateSession() {
     const signup = gateAuthMode === 'signup';
     const locked = isAuthLocked();
-    const badge = byId('gate-session-badge');
-    const title = byId('gate-session-title');
-    const lead = byId('gate-session-lead');
-    if (badge) badge.textContent = locked ? t('auth.lock.badge') : t('gate.kicker');
-    if (title) title.textContent = locked ? t('auth.lock.title') : (signup ? t('quiz.createAccount') : t('quiz.login'));
-    if (lead) lead.textContent = locked ? t('auth.lock.lead') : t('gate.lead');
-    const nameField = byId('gate-name-field');
-    if (nameField) nameField.hidden = !signup;
-    const name = byId('gate-session-name');
-    if (name) name.required = signup;
+    const gate = byId('welcome-screen');
+    if (gate) {
+      gate.classList.add('is-auth');
+      gate.classList.toggle('is-signup', signup);
+      gate.classList.toggle('is-login', !signup);
+    }
+    /* La vue d'inscription/connexion est le contenu principal de l'écran d'entrée. */
+    const panel = byId('gate-session');
+    if (panel) panel.hidden = false;
+    const headTitle = byId('gate-signup-title');
+    const headSub = byId('gate-signup-sub');
+    const headNote = byId('gate-signup-note');
+    if (headTitle) headTitle.textContent = signup ? t('gate.signup.title') : t(locked ? 'auth.lock.title' : 'gate.login.title');
+    if (headSub) headSub.textContent = signup ? t('gate.signup.sub') : t(locked ? 'auth.lock.lead' : 'gate.login.sub');
+    if (headNote) headNote.textContent = signup ? t('gate.signup.note') : t('gate.login.note');
     const submit = byId('gate-session-submit');
-    if (submit) submit.textContent = signup ? t('quiz.signup.btn') : t('quiz.login');
+    if (submit) submit.textContent = signup ? t('gate.signup.btn') : t('quiz.login');
     const toggle = byId('gate-session-toggle');
     if (toggle) toggle.textContent = signup ? t('quiz.switch') : t('quiz.createAccount');
+    const password = byId('gate-session-password');
+    if (password) password.autocomplete = signup ? 'new-password' : 'current-password';
     const message = byId('gate-session-message');
     if (message) { message.textContent = ''; message.className = 'form-message'; }
+    /* L'accès admin reste replié sur l'écran d'entrée pour garder le formulaire compact. */
+    const teacherForm = byId('gate-teacher-form');
+    const teacherToggle = byId('gate-teacher-toggle');
+    if (teacherForm && teacherToggle) {
+      if (signup || locked) {
+        teacherForm.hidden = true;
+        teacherToggle.setAttribute('aria-expanded', 'false');
+      } else if (getAdmins().length === 0) {
+        teacherForm.hidden = false;
+        teacherToggle.setAttribute('aria-expanded', 'true');
+      }
+    }
+    resetGatePasswordToggles();
     syncGateSignupFields();
+    syncSignupVideo();
   }
 
-  /** Inscription : statut, niveau et filière sont obligatoires pour tous les profils. */
+  /** Inscription : identité, téléphone et profil sont propres au mode inscription. */
   function syncGateSignupFields() {
     const signup = gateAuthMode === 'signup';
-    ['gate-statut-field', 'gate-niveau-field', 'gate-filiere-field'].forEach((id) => {
+    ['gate-name-field', 'gate-phone-field', 'gate-filiere-field', 'gate-password-hint'].forEach((id) => {
       const field = byId(id);
       if (field) field.hidden = !signup;
     });
-    ['gate-session-statut', 'gate-session-niveau', 'gate-session-filiere'].forEach((id) => {
+    ['gate-session-name', 'gate-session-filiere'].forEach((id) => {
       const field = byId(id);
       if (field) field.required = signup;
     });
+    const filiere = byId('gate-session-filiere');
+    const autre = Boolean(filiere && filiere.value === 'autre');
+    const autreField = byId('gate-filiere-autre-field');
+    if (autreField) autreField.hidden = !(signup && autre);
+    const autreInput = byId('gate-session-filiere-autre');
+    if (autreInput) autreInput.required = Boolean(signup && autre);
+    const phone = byId('gate-session-phone');
+    if (phone) phone.required = false;
+  }
+
+  /** Remet les champs mot de passe masqués (changement de mode ou de langue). */
+  function resetGatePasswordToggles() {
+    $$('.password-toggle').forEach((button) => {
+      const input = byId(button.dataset.target);
+      if (input) input.type = 'password';
+      button.setAttribute('aria-pressed', 'false');
+      button.classList.remove('is-active');
+      button.setAttribute('aria-label', t('gate.password.show'));
+    });
+  }
+
+  /** Lecture seule, autoplay coupé : la vidéo d'inscription laisse l'image de repli. */
+  function signupMediaFallback() {
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const saveData = Boolean(connection && connection.saveData);
+    const reduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    return saveData || reduced;
+  }
+
+  /** Lance la vidéo seulement sur l'écran d'inscription ; sinon le poster reste visible. */
+  function syncSignupVideo() {
+    const video = byId('gate-signup-video');
+    const wrap = video?.closest('.gate-signup-media');
+    if (!video || !wrap) return;
+    const gate = byId('welcome-screen');
+    const active = Boolean(gate && gate.classList.contains('is-auth') && document.body.classList.contains('is-gate'));
+    if (!active || wrap.classList.contains('is-video-failed') || wrap.classList.contains('is-video-off')) {
+      video.pause();
+      return;
+    }
+    wrap.classList.toggle('is-video-ready', video.readyState >= 2);
+    const attempt = video.play();
+    if (attempt && typeof attempt.catch === 'function') {
+      /* Si le navigateur bloque le premier lancement, on retente une fois le rendu prêt. */
+      attempt.catch(() => {
+        setTimeout(() => {
+          if (wrap.classList.contains('is-video-failed')) return;
+          const gateNow = byId('welcome-screen');
+          if (!gateNow || !gateNow.classList.contains('is-auth')) return;
+          const retry = video.play();
+          if (retry && typeof retry.catch === 'function') retry.catch(() => { /* repli image */ });
+        }, 250);
+      });
+    }
   }
 
   /** Fiche d'un nouvel élève, numérotée à la suite des participants existants. */
-  function makeParticipant({ name, email, filiere = '', statut = '', niveau = '', password }, participants) {
+  function makeParticipant({ name, email, firstName = '', lastName = '', phone = '', filiere = '', statut = '', niveau = '', password }, participants) {
     const number = participants.reduce((highest, item) => Math.max(highest, Number(item.number) || 0), 0) + 1;
     return {
       id: uid('participant'),
@@ -374,6 +455,9 @@
       createdAt: new Date().toISOString(),
       name,
       email,
+      firstName,
+      lastName,
+      phone,
       filiere,
       statut,
       niveau,
@@ -2091,35 +2175,45 @@
 
   function handleGateSession(event) {
     event.preventDefault();
-    const name = (byId('gate-session-name')?.value || '').trim();
     const email = (byId('gate-session-email')?.value || '').trim().toLowerCase();
     const password = byId('gate-session-password')?.value || '';
     const participants = getParticipants();
-    const validName = /^(?=.*\p{L})[\p{L}][\p{L}\s'’-]*$/u.test(name);
+    const cleanPart = (value) => String(value || '').replace(/\s+/g, ' ').trim();
+    const validPart = (value) => /^(?=.*\p{L})[\p{L}][\p{L}\s'’-]*$/u.test(value);
     const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 
     if (gateAuthMode === 'signup') {
-      if (!validName) return gateSessionFail(t('quiz.err.name'), 'gate-session-name');
+      const name = cleanPart(byId('gate-session-name')?.value).slice(0, 80);
+      if (!validPart(name) || name.length < 2) return gateSessionFail(t('gate.err.name'), 'gate-session-name');
       if (!validEmail) return gateSessionFail(t('quiz.err.email'), 'gate-session-email');
-      if (password.length < 6) return gateSessionFail(t('quiz.err.password'), 'gate-session-password');
-      const statut = byId('gate-session-statut')?.value || '';
-      if (!statutIds().includes(statut)) return gateSessionFail(t('statut.required'), 'gate-session-statut');
-      const niveau = byId('gate-session-niveau')?.value || '';
-      if (!niveauIds().includes(niveau)) return gateSessionFail(t('niveau.required'), 'gate-session-niveau');
-      const filiere = (byId('gate-session-filiere')?.value || '').trim().slice(0, 60);
-      if (!filiere) return gateSessionFail(t('filiere.required'), 'gate-session-filiere');
-      if (participants.some((participant) => participant.email === email)) {
-        gateAuthMode = 'login';
-        renderGateSession();
+      if (participants.some((participant) => String(participant.email || '').toLowerCase() === email)) {
         return gateSessionFail(t('quiz.err.emailTaken'), 'gate-session-email');
       }
-      const participant = makeParticipant({ name, email, filiere, statut, niveau, password }, participants);
+      const phone = cleanPart(byId('gate-session-phone')?.value).slice(0, 24);
+      if (phone) {
+        const digits = phone.replace(/\D/g, '');
+        const validPhone = /^\+?[0-9\s().-]+$/.test(phone) && digits.length >= 6 && digits.length <= 15;
+        if (!validPhone) return gateSessionFail(t('gate.err.phone'), 'gate-session-phone');
+      }
+      const filiereChoice = (byId('gate-session-filiere')?.value || '').trim();
+      let filiere = filiereChoice;
+      let filiereFocus = 'gate-session-filiere';
+      if (filiereChoice === 'autre') {
+        filiere = cleanPart(byId('gate-session-filiere-autre')?.value).slice(0, 60);
+        filiereFocus = 'gate-session-filiere-autre';
+      }
+      if (!filiere) return gateSessionFail(t('filiere.required'), filiereFocus);
+      if (password.length < 6) return gateSessionFail(t('quiz.err.password'), 'gate-session-password');
+      const nameParts = name.split(' ');
+      const firstName = nameParts[0];
+      const lastName = nameParts.slice(1).join(' ');
+      const participant = makeParticipant({ name, email, firstName, lastName, phone, filiere, statut: '', niveau: '', password }, participants);
       participants.push(participant);
       writeJSON(KEYS.participants, participants);
       logActivity('Compte créé', `${name} · participant n°${participant.number}`);
       gateAuthMode = 'login';
       byId('gate-session-form')?.reset();
-      syncGateSignupFields();
+      renderGateSession();
       setSession(participant);
       resetPrivateViews();
       enterApp();
@@ -7715,7 +7809,7 @@
   function lockToGate(locked = true) {
     document.body.classList.add('is-gate');
     if (locked) {
-      gateAuthMode = 'login';
+      gateAuthMode = 'signup';
       setAuthLocked(true);
     } else {
       setAuthLocked(false);
@@ -7726,7 +7820,7 @@
   }
 
   /** Affiche le formulaire de connexion / inscription sur la page d'accueil. */
-  function openGateAuth(mode = 'login') {
+  function openGateAuth(mode = 'signup') {
     gateAuthMode = mode === 'signup' ? 'signup' : 'login';
     document.body.classList.add('is-gate');
     const panel = byId('gate-session');
@@ -7745,7 +7839,7 @@
       return;
     }
     if (!currentUser() && !isAdmin()) {
-      openGateAuth('login');
+      openGateAuth('signup');
       return;
     }
     document.body.classList.remove('is-gate');
@@ -7854,14 +7948,56 @@
       renderTeacherGate();
     }
     byId('gate-session-form')?.addEventListener('submit', handleGateSession);
-    byId('gate-session-statut')?.addEventListener('change', syncGateSignupFields);
-    byId('gate-session-niveau')?.addEventListener('change', syncGateSignupFields);
+    byId('gate-session-filiere')?.addEventListener('change', syncGateSignupFields);
     byId('gate-session-toggle')?.addEventListener('click', () => {
       gateAuthMode = gateAuthMode === 'signup' ? 'login' : 'signup';
       renderGateSession();
       const focus = byId(gateAuthMode === 'signup' ? 'gate-session-name' : 'gate-session-email');
       focus?.focus();
     });
+
+    /* Boutons afficher / masquer des mots de passe de la porte d'entrée. */
+    $$('.password-toggle').forEach((button) => {
+      button.addEventListener('click', () => {
+        const input = byId(button.dataset.target);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(show));
+        button.classList.toggle('is-active', show);
+        button.setAttribute('aria-label', t(show ? 'gate.password.hide' : 'gate.password.show'));
+      });
+    });
+
+    /* Vidéo d'inscription : poster + image de repli si échec, mode économie ou mouvement réduit. */
+    const signupVideo = byId('gate-signup-video');
+    const signupMedia = signupVideo?.closest('.gate-signup-media');
+    if (signupVideo && signupMedia) {
+      const markFailed = () => {
+        signupMedia.classList.add('is-video-failed');
+        signupMedia.classList.remove('is-video-ready');
+        signupVideo.pause();
+      };
+      signupVideo.addEventListener('error', markFailed);
+      signupVideo.querySelector('source')?.addEventListener('error', markFailed);
+      signupVideo.addEventListener('playing', () => signupMedia.classList.add('is-video-ready'));
+      document.addEventListener('pointerdown', () => {
+        if (!byId('welcome-screen')?.classList.contains('is-auth') || signupMedia.classList.contains('is-video-failed')) return;
+        const attempt = signupVideo.play();
+        if (attempt && typeof attempt.catch === 'function') attempt.catch(() => { /* repli image */ });
+      }, { passive: true });
+      signupVideo.addEventListener('loadeddata', () => {
+        if (!signupMedia.classList.contains('is-video-failed')) signupMedia.classList.add('is-video-ready');
+      });
+      if (signupVideo.readyState >= 2) signupMedia.classList.add('is-video-ready');
+      if (signupMediaFallback()) {
+        signupMedia.classList.add('is-video-off');
+        signupVideo.removeAttribute('autoplay');
+        signupVideo.preload = 'none';
+        signupVideo.querySelectorAll('source').forEach((source) => source.remove());
+        signupVideo.pause();
+      }
+    }
   }
 
   function wireTypewriter() {

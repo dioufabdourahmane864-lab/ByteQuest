@@ -11,7 +11,7 @@
     <title>ByteQuest | Votre espace d'apprentissage</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icons/icon-192.png" />
-    <link rel="stylesheet" href="style.css?v=44" />
+    <link rel="stylesheet" href="style.css?v=50" />
     <script>
       /* Applique le thème avant le premier rendu (évite le flash blanc). */
       try {
@@ -28,7 +28,7 @@
 
   <body class="is-gate">
     <!-- ============ Écran d'entrée ============ -->
-    <section id="welcome-screen" class="gate" aria-labelledby="welcome-title">
+    <section id="welcome-screen" class="gate is-auth" aria-labelledby="gate-signup-title">
       <div class="gate-visual">
         <div class="gate-filigree" aria-hidden="true">
           <span class="gate-mono">&lt;/&gt;</span>
@@ -49,6 +49,46 @@
             ><span class="gate-typewriter-cursor" aria-hidden="true">|</span>
           </p>
           <p class="sr-only" id="gate-typewriter-live" aria-live="polite"></p>
+        </div>
+
+        <div class="gate-signup-media" aria-hidden="true">
+          <img
+            class="gate-signup-poster"
+            src="IMG/gate-signup-poster.webp"
+            alt=""
+            width="1280"
+            height="720"
+            decoding="async"
+          />
+          <video
+            class="gate-signup-video"
+            id="gate-signup-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="none"
+            poster="IMG/gate-signup-poster.webp"
+          >
+            <source src="IMG/gate-signup.mp4" type="video/mp4" />
+          </video>
+          <div class="gate-signup-shade"></div>
+        </div>
+
+        <div class="gate-signup-pill" aria-hidden="true">
+          <span class="gate-pill-mark">B</span>
+          <span>ByteQuest <strong>INNOV</strong></span>
+        </div>
+
+        <div class="gate-signup-card">
+          <h2 data-i18n="gate.welcome.title">Bienvenue sur ByteQuest</h2>
+          <p data-i18n="gate.welcome.lead">
+            ByteQuest est un espace d'apprentissage intelligent dédié à la
+            réussite scolaire et universitaire. Révise, compose dans les
+            conditions d'examen, crée tes flashcards et suis ta progression au
+            quotidien. Rejoins notre communauté d'étudiants, d'élèves et de
+            professeurs passionnés pour transformer la façon d'apprendre.
+          </p>
         </div>
       </div>
 
@@ -71,11 +111,33 @@
           </span>
           <span class="brand-text"
             ><strong>ByteQuest</strong
-            ><small data-i18n="brand.tagline"
-              >Apprends. Teste. Progresse.</small
-            ></span
+            ><small data-i18n="gate.tagline">Apprendre autrement</small></span
           >
         </a>
+
+        <div class="gate-signup-head">
+          <h1
+            class="gate-title"
+            id="gate-signup-title"
+            data-i18n="gate.signup.title"
+          >
+            Rejoins l'aventure
+          </h1>
+          <p
+            class="gate-signup-sub"
+            id="gate-signup-sub"
+            data-i18n="gate.signup.sub"
+          >
+            Crée ton compte pour commencer à apprendre et progresser
+          </p>
+          <p
+            class="gate-signup-note"
+            id="gate-signup-note"
+            data-i18n="gate.signup.note"
+          >
+            Prends ton inscription pour la prochaine expérience pédagogique
+          </p>
+        </div>
 
         <p class="eyebrow" data-i18n="gate.kicker">Espace d'apprentissage</p>
         <h1 id="welcome-title" class="gate-title" data-i18n="gate.title">
@@ -252,76 +314,17 @@
           </p>
           <form id="gate-session-form" class="participant-form" novalidate>
             <div class="auth-field" id="gate-name-field" hidden>
-              <label for="gate-session-name" data-i18n="quiz.name.label"
-                >Nom</label
+              <label for="gate-session-name" data-i18n="gate.name.label"
+                >Nom complet</label
               >
               <input
                 id="gate-session-name"
                 type="text"
                 maxlength="80"
                 autocomplete="name"
-                data-i18n-placeholder="ph.name"
-                placeholder="Ex. : Amina Diop"
+                data-i18n-placeholder="gate.name.ph"
+                placeholder="Ex. : Abdourahmane Diouf"
               />
-            </div>
-            <div class="auth-field" id="gate-statut-field" hidden>
-              <label for="gate-session-statut" data-i18n="statut.label"
-                >Statut</label
-              >
-              <select id="gate-session-statut" class="select">
-                <option value="" data-i18n="statut.none">
-                  Choisir mon statut
-                </option>
-                <option value="eleve" data-i18n="statut.eleve">Élève</option>
-                <option value="etudiant" data-i18n="statut.etudiant">
-                  Étudiant à l'université
-                </option>
-                <option value="formation" data-i18n="statut.formation">
-                  En formation
-                </option>
-                <option value="prof" data-i18n="statut.prof">Professeur</option>
-              </select>
-            </div>
-            <div class="auth-field" id="gate-niveau-field" hidden>
-              <label for="gate-session-niveau" data-i18n="niveau.label"
-                >Niveau</label
-              >
-              <select
-                id="gate-session-niveau"
-                class="select"
-                data-niveau-select
-              >
-                <option value="" data-i18n="niveau.none">
-                  Choisir mon niveau
-                </option>
-                <option value="college" data-i18n="niveau.college">
-                  3e (collège)
-                </option>
-                <option value="terminale-s" data-i18n="niveau.terminale-s">
-                  Terminale S
-                </option>
-                <option value="terminale-l" data-i18n="niveau.terminale-l">
-                  Terminale L
-                </option>
-              </select>
-            </div>
-            <div class="auth-field" id="gate-filiere-field" hidden>
-              <label for="gate-session-filiere" data-i18n="filiere.label"
-                >Filière</label
-              >
-              <input
-                id="gate-session-filiere"
-                type="text"
-                maxlength="60"
-                list="filiere-suggestions"
-                data-i18n-placeholder="ph.filiere"
-                placeholder="Ex. : Informatique"
-                autocomplete="off"
-              />
-              <small class="admin-hint" data-i18n="filiere.hint"
-                >Obligatoire pour les profils universitaires et en formation
-                professionnelle.</small
-              >
             </div>
             <div class="auth-field">
               <label
@@ -332,7 +335,7 @@
               >
               <input
                 id="gate-session-email"
-                type="text"
+                type="email"
                 inputmode="email"
                 autocomplete="username"
                 data-i18n-placeholder="ph.email"
@@ -340,21 +343,119 @@
                 required
               />
             </div>
+            <div class="auth-field" id="gate-phone-field" hidden>
+              <label for="gate-session-phone" data-i18n="gate.phone.label"
+                >Numéro de téléphone</label
+              >
+              <input
+                id="gate-session-phone"
+                type="tel"
+                inputmode="tel"
+                maxlength="24"
+                autocomplete="tel"
+                data-i18n-placeholder="gate.phone.ph"
+                placeholder="+221 77 000 00 00"
+              />
+              <small class="gate-signup-hint" data-i18n="gate.phone.hint"
+                >Optionnel. Format local ou international.</small
+              >
+            </div>
+            <div class="auth-field" id="gate-filiere-field" hidden>
+              <label for="gate-session-filiere" data-i18n="gate.filiere.label"
+                >Filière / Rôle souhaité</label
+              >
+              <select id="gate-session-filiere" class="select">
+                <option value="" data-i18n="gate.filiere.none">
+                  Choisir ta filière (Informatique, Gestion, etc.)
+                </option>
+                <option value="Informatique" data-i18n="gate.filiere.optInfo">
+                  Informatique / Développement web
+                </option>
+                <option value="Gestion" data-i18n="gate.filiere.optGestion">
+                  Gestion
+                </option>
+                <option value="Sciences" data-i18n="gate.filiere.optSciences">
+                  Sciences
+                </option>
+                <option value="Droit" data-i18n="gate.filiere.optDroit">
+                  Droit
+                </option>
+                <option value="Médecine" data-i18n="gate.filiere.optMedecine">
+                  Médecine
+                </option>
+                <option
+                  value="Lettres & langues"
+                  data-i18n="gate.filiere.optLettres"
+                >
+                  Lettres & langues
+                </option>
+                <option value="autre" data-i18n="gate.filiere.optAutre">
+                  Autre filière / rôle (à préciser)
+                </option>
+              </select>
+            </div>
+            <div class="auth-field" id="gate-filiere-autre-field" hidden>
+              <label
+                for="gate-session-filiere-autre"
+                data-i18n="gate.filiere.autreLabel"
+                >Précise ta filière ou ton rôle</label
+              >
+              <input
+                id="gate-session-filiere-autre"
+                type="text"
+                maxlength="60"
+                data-i18n-placeholder="gate.filiere.autrePh"
+                placeholder="Ex. : Marketing digital / Responsable club"
+                autocomplete="off"
+              />
+            </div>
             <div class="auth-field">
               <label for="gate-session-password" data-i18n="quiz.password.label"
                 >Mot de passe</label
               >
-              <input
-                id="gate-session-password"
-                type="password"
-                minlength="6"
-                maxlength="256"
-                autocomplete="current-password"
-                data-i18n-placeholder="ph.password"
-                placeholder="Au moins 6 caractères"
-                required
-              />
+              <div class="password-wrap">
+                <input
+                  id="gate-session-password"
+                  type="password"
+                  minlength="6"
+                  maxlength="256"
+                  autocomplete="current-password"
+                  data-i18n-placeholder="ph.password"
+                  placeholder="Au moins 6 caractères"
+                  required
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  data-target="gate-session-password"
+                  aria-label="Afficher le mot de passe"
+                  data-i18n-aria="gate.password.show"
+                  aria-pressed="false"
+                >
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                      d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                    <circle
+                      cx="12"
+                      cy="12"
+                      r="3"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                    />
+                  </svg>
+                </button>
+              </div>
             </div>
+            <small
+              class="gate-signup-hint"
+              id="gate-password-hint"
+              hidden
+              data-i18n="gate.password.hint"
+              >6 caractères minimum.</small
+            >
             <button
               type="submit"
               class="primary-action"
@@ -368,9 +469,14 @@
               role="status"
               aria-live="polite"
             ></p>
-            <button type="button" class="link-btn" id="gate-session-toggle">
-              Créer un compte
-            </button>
+            <div class="gate-switch">
+              <span class="gate-switch-prefix" data-i18n="gate.signup.have"
+                >Déjà un compte ?</span
+              >
+              <button type="button" class="link-btn" id="gate-session-toggle">
+                Créer un compte
+              </button>
+            </div>
           </form>
         </div>
 
@@ -5207,11 +5313,11 @@
     <script src="data.js?v=30" defer></script>
     <script src="pdf-indexer.js?v=30" defer></script>
     <script src="study-tools.js?v=30" defer></script>
-    <script src="lang.js?v=30" defer></script>
+    <script src="lang.js?v=33" defer></script>
     <script src="lang-extra.js?v=30" defer></script>
     <script src="lang-dash.js?v=32" defer></script>
     <script src="scope-utils.js?v=30" defer></script>
-    <script src="script.js?v=32" defer></script>
-    <script src="teacher.js?v=32" defer></script>
+    <script src="script.js?v=37" defer></script>
+    <script src="teacher.js?v=34" defer></script>
   </body>
 </html>

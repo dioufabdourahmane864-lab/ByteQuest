@@ -5,7 +5,7 @@
   puis par le cache hors-ligne. Les ressources CDN (polices, PDF.js)
   sont conservées après leur premier chargement.
 */
-const CACHE_NAME = 'bytequest-v44';
+const CACHE_NAME = 'bytequest-v50';
 const APP_SHELL = [
   './',
   './index.html',
@@ -20,6 +20,8 @@ const APP_SHELL = [
   './lang-extra.js',
   './lang-dash.js',
   './IMG/gate-hero.webp',
+  './IMG/gate-signup-poster.webp',
+  './IMG/gate-signup.mp4',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
